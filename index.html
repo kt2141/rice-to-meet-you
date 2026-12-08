@@ -105,7 +105,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
  <div class="row"><button data-go="s_map">Back to map</button><button id="receipt">⬇ Trust receipt PNG</button><button id="share">Challenge your auntie</button></div></div></section>
 
 <div id="judge"><div class="row" id="jBtns"></div><div class="row"><select id="jCountry" style="width:auto"></select><button id="jPause">⏸ Timer: running</button></div>
-<small>100% synthetic demo characters · Human-reviewed scenarios · NTU i-SEA 2026 Group 3: Angeline, Gem, Summer, Aravind K T, Carlos, Jacinta</small></div>
+<small>100% synthetic demo characters · Human-reviewed scenarios · NTU i-SEA 2026 Group 3: ARAVIND K T, Angeline, Gem, Summer, Carlos, Jacinta</small></div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
@@ -344,4 +344,93 @@ $('#jPause').onclick=()=>{timerPaused=!timerPaused;$('#jPause').textContent=time
 $('#bJudge').onclick=()=>{const j=$('#judge'),open=j.style.display!=='block';j.style.display=open?'block':'none';timerPaused=open;$('#jPause').textContent=open?'▶ Timer: paused':'⏸ Timer: running'};
 
 hud();
-</script></body></html>
+</script><!-- === i-SEA 2026 FELLOWSHIP & GROUP 3 GRAND ENTRY (DROP-IN BLOCK) === -->
+<style>
+body.team-open .screen.on{opacity:0;pointer-events:none;transition:opacity .25s ease}
+#s_team_entry{position:fixed;inset:0;z-index:5;display:none;overflow-y:auto;padding:max(68px,env(safe-area-inset-top)) 16px 96px;flex-direction:column;align-items:center}
+#s_team_entry.show{display:flex;animation:teamFade .45s ease forwards}
+@keyframes teamFade{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+.team-card{width:min(880px,100%);margin:auto;background:rgba(22,10,42,.80);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border:1px solid rgba(242,184,75,.48);border-radius:28px;padding:clamp(20px,3.5vw,38px);box-shadow:0 24px 90px rgba(0,0,0,.68),0 0 65px rgba(242,184,75,.16);text-align:center}
+.team-pill{display:inline-block;padding:6px 16px;border-radius:999px;border:1px solid rgba(53,224,224,.5);background:rgba(53,224,224,.12);color:var(--cyan);font-family:'JetBrains Mono',monospace;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase}
+.team-title{font-family:'Playfair Display',serif;font-size:clamp(2rem,5.5vw,3.5rem);font-weight:800;line-height:1.06;margin:12px 0 6px;background:linear-gradient(135deg,#fff4e6 12%,var(--gold) 55%,var(--coral) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.team-sub{margin:0 0 6px;font-size:clamp(.95rem,2vw,1.15rem);opacity:.9}
+.team-welcome{display:inline-block;margin:8px 0 18px;padding:5px 14px;border-radius:999px;background:rgba(242,184,75,.16);color:var(--gold);font-family:'JetBrains Mono',monospace;font-size:.82rem;font-weight:600}
+.team-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:6px 0 24px}
+.member-tile{background:rgba(255,255,255,.07);border:1px solid rgba(255,244,230,.18);border-radius:18px;padding:16px 12px;transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease;opacity:0;animation:memPop .5s ease forwards;animation-delay:var(--d,0s)}
+.member-tile:hover{transform:translateY(-4px);border-color:var(--gold);box-shadow:0 10px 30px rgba(242,184,75,.2)}
+@keyframes memPop{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.member-flag{font-size:1.9rem;line-height:1;margin-bottom:6px}
+.member-name{font-family:'Playfair Display',serif;font-size:1.25rem;font-weight:800;color:#fff4e6;margin:2px 0}
+.member-country{font-family:'JetBrains Mono',monospace;font-size:.76rem;color:var(--gold);letter-spacing:.04em}
+.member-role{font-size:.78rem;opacity:.8;margin-top:4px}
+@media(max-width:680px){.team-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.member-tile{padding:12px 8px}.member-name{font-size:1.05rem}}
+</style>
+
+<section id="s_team_entry" aria-label="NTU i-SEA 2026 Fellowship Group 3 Showcase">
+  <div class="team-card">
+    <div class="team-pill">✦ NTU Singapore · IN-cube · Hackathon Finals ✦</div>
+    <h2 class="team-title">i-SEA 2026 Fellowship</h2>
+    <p class="team-sub"><b>Group 3 Presents:</b> <i>Rice to Meet You</i> — Cross-Cultural Dating Sim &amp; AI Scam Literacy</p>
+    <div class="team-welcome" id="teamWelcome">Welcome! Meet the Fellows Behind the Project</div>
+    <div class="team-grid">
+           <div class="member-tile" style="--d:.24s"><div class="member-flag">🇮🇳</div><div class="member-name">ARAVIND K T</div><div class="member-country">India</div><div class="member-role">Impact Logic &amp; Prototype</div></div> 
+     <div class="member-tile" style="--d:.06s"><div class="member-flag">🇸🇬</div><div class="member-name">Angeline</div><div class="member-country">Singapore</div><div class="member-role">Hook &amp; Problem</div></div>
+      <div class="member-tile" style="--d:.12s"><div class="member-flag">🇻🇳</div><div class="member-name">Gem</div><div class="member-country">Vietnam</div><div class="member-role">Insight &amp; Problem Statement</div></div>
+      <div class="member-tile" style="--d:.18s"><div class="member-flag">🇵🇭</div><div class="member-name">Summer</div><div class="member-country">Philippines</div><div class="member-role">Solution &amp; User Journey</div></div>
+      <div class="member-tile" style="--d:.30s"><div class="member-flag">🇹🇱</div><div class="member-name">Carlos</div><div class="member-country">Timor-Leste</div><div class="member-role">Campaign Impact &amp; Outreach</div></div>
+      <div class="member-tile" style="--d:.36s"><div class="member-flag">🇸🇬</div><div class="member-name">Jacinta</div><div class="member-country">Singapore</div><div class="member-role">Feasibility &amp; Scalability</div></div>
+    </div>
+    <div class="row">
+      <button class="pri" id="teamGo">Continue to Profile Setup →</button>
+      <button id="teamMap" data-go="s_map">🌏 Jump to 3D Asia Map</button>
+    </div>
+  </div>
+</section>
+
+<script type="module">
+const entry = document.getElementById('s_team_entry');
+const setup = document.getElementById('s_setup');
+const jBtns = document.getElementById('jBtns');
+const jCountry = document.getElementById('jCountry');
+let shownOnce = false;
+
+function openTeam(fromJudge = false) {
+  const player = (document.getElementById('pName')?.value || document.getElementById('hName')?.textContent || 'Guest').trim();
+  document.getElementById('teamWelcome').textContent = `Welcome, ${player}! · Group 3 Fellows`;
+  document.getElementById('teamGo').textContent = fromJudge ? 'Resume Presentation →' : 'Continue to Profile Setup →';
+  document.body.classList.add('team-open');
+  entry.classList.add('show');
+  entry.scrollTop = 0;
+}
+
+function closeTeam() {
+  entry.classList.remove('show');
+  document.body.classList.remove('team-open');
+}
+
+document.getElementById('teamGo').addEventListener('click', closeTeam);
+document.getElementById('teamMap').addEventListener('click', closeTeam);
+
+// Auto-trigger right after Login, Sign Up, Guest Demo, or Quick Play
+if (setup) {
+  new MutationObserver(() => {
+    if (setup.classList.contains('on') && !shownOnce) {
+      shownOnce = true;
+      openTeam(false);
+    }
+  }).observe(setup, { attributes: true, attributeFilter: ['class'] });
+}
+
+// Add 1-click "🏆 i-SEA Team" button to Judge Presenter Bar
+if (jBtns) {
+  const tb = document.createElement('button');
+  tb.textContent = '🏆 i-SEA Team';
+  tb.addEventListener('click', () => openTeam(true));
+  jBtns.prepend(tb);
+  jBtns.addEventListener('click', e => {
+    if (e.target.closest('[data-j]')) closeTeam();
+  });
+}
+if (jCountry) jCountry.addEventListener('change', closeTeam);
+</script>
+<!-- === END DROP-IN BLOCK === --></body></html>
