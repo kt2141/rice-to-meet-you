@@ -570,7 +570,7 @@ canvas#fx { z-index: 12; pointer-events: none; }
 <div id="petalLayer" aria-hidden="true"></div>
 
 <audio id="bgm" loop preload="auto" playsinline>
-  <source src="./AUDIO_RICE%202%20MEET%20YOU.wav" type="audio/wav">
+  <source src="./AUDIO_RICE%202%20MEET%20YOU.mp3" type="audio/mpeg">
   <source src="./bgm.wav" type="audio/wav">
   <source src="./bgm.mp3" type="audio/mpeg">
   <source src="./bgm.m4a" type="audio/mp4">
@@ -921,7 +921,7 @@ function stopAllAudio() {
 
 function speakWelcomeThenMusic() {
   // Unlock audio playback synchronously inside click gesture (required for iOS/Chrome)
-  bgm.muted = true;
+  bgm.muted = false;
   bgm.volume = 0.01;
   bgm.play().catch(() => {});
 
