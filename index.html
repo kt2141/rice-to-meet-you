@@ -565,4 +565,300 @@ canvas#fx { z-index: 12; pointer-events: none; }
   #s_hook .titleblock { padding: 14px 12px 10px; border-radius: 22px; }
 }
 </style>
+ <!-- === R2MU BACKGROUNDS + AUNTIE SHARE LINK + AUTOPLAY BGM === -->
+<div id="mapBg" aria-hidden="true"></div>
+<div id="petalLayer" aria-hidden="true"></div>
+
+<audio id="bgm" loop preload="auto" playsinline>
+  <source src="./bgm.mp3" type="audio/mpeg">
+  <source src="./bgm.m4a" type="audio/mp4">
+  <source src="./bgm.wav" type="audio/wav">
+</audio>
+<button id="bgmHint" style="display:none">🎵 Tap to enable music</button>
+
+<div id="auntieModal" role="dialog" aria-modal="true" aria-label="Challenge Your Auntie">
+  <div class="auntie-card">
+    <div class="auntie-badge">💌 Viral Family Challenge</div>
+    <h2>Challenge Your Auntie!</h2>
+    <p class="auntie-sub">Send your score &amp; live game link to see if your family can spot the scams.</p>
+    <div class="auntie-box" id="auntiePreview"></div>
+    <div class="row" style="margin-top:12px">
+      <button class="pri" id="auntieCopy">📋 Copy Message + Link</button>
+      <a class="auntie-wa" id="auntieWa" target="_blank" rel="noopener">💬 Share on WhatsApp</a>
+      <button id="auntieNative" style="display:none">📤 More Apps</button>
+      <button id="auntieClose">Close</button>
+    </div>
+  </div>
+</div>
+
+<style>
+canvas#gl { z-index: 1; }
+
+/* 3D Map Background = Landing Illustration behind transparent 3D canvas */
+#mapBg {
+  position: fixed;
+  inset: -2%;
+  z-index: 0;
+  display: none;
+  pointer-events: none;
+  background-image:
+    url('./Rice%20To%20Meet%20You%20-%20R2MU.png'),
+    url('./Rice%20To%20Meet%20You%20-%20R2MU.jpg');
+  background-position: center center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  filter: blur(2.5px) saturate(1.06);
+  animation: r2muDrift 22s ease-in-out infinite alternate;
+}
+#mapBg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 45%, rgba(58,6,11,.24) 0%, rgba(42,4,9,.62) 100%);
+}
+body.on-map #mapBg { display: block; }
+
+@keyframes r2muDrift {
+  from { transform: scale(1.0); }
+  to   { transform: scale(1.055); }
+}
+
+/* Full-bleed background structure for all scenes */
+#s_login, #s_setup, #s_dash, #s_team_entry, #s_match, #s_chat, #s_twist, #s_debrief {
+  background: #3a060b;
+}
+#s_login::before, #s_setup::before, #s_dash::before, #s_team_entry::before,
+#s_match::before, #s_chat::before, #s_twist::before, #s_debrief::before {
+  content: "";
+  position: fixed;
+  inset: -2%;
+  z-index: 0;
+  pointer-events: none;
+  background-position: center center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  animation: r2muDrift 20s ease-in-out infinite alternate;
+}
+#s_login::after, #s_setup::after, #s_dash::after, #s_team_entry::after,
+#s_match::after, #s_chat::after, #s_twist::after, #s_debrief::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+#s_login > .card, #s_setup > .card, #s_dash > .card, #s_team_entry > .team-card,
+#s_match > .card, #s_chat > .card, #s_twist > .card, #s_debrief > .card {
+  position: relative;
+  z-index: 2;
+  margin: auto;
+}
+
+/* IMAGE 1 — Login, Team Showcase, Setup, Dashboard */
+#s_login::before, #s_setup::before, #s_dash::before, #s_team_entry::before {
+  background-image: url('./Image%201.jpg'), url('./Image%201.png');
+}
+#s_login::after, #s_setup::after, #s_dash::after, #s_team_entry::after {
+  background: linear-gradient(180deg, rgba(64,12,22,.22) 0%, rgba(255,240,232,.12) 50%, rgba(58,6,11,.36) 100%);
+}
+#s_login > .card, #s_setup > .card, #s_dash > .card, #s_team_entry > .team-card {
+  background: rgba(255,249,242,.90);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 2px solid rgba(242,167,186,.72);
+  box-shadow: 0 8px 0 #5b0d17, 0 24px 65px rgba(58,6,11,.38);
+}
+
+/* IMAGE 2 — Match Reveal */
+#s_match { justify-content: flex-end; padding-bottom: max(26px, env(safe-area-inset-bottom)); }
+#s_match::before {
+  background-image: url('./Image%202.jpg'), url('./Image%202.png');
+  background-position: center 22%;
+}
+#s_match::after {
+  background: linear-gradient(to top, rgba(68,8,22,.72) 0%, rgba(122,13,22,.16) 44%, rgba(255,220,232,.04) 100%);
+}
+#s_match > .card {
+  margin: auto auto 0;
+  width: min(460px, 94%);
+  padding: 18px 20px;
+  background: rgba(255,249,244,.90);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 2.5px solid #f2a7ba;
+  box-shadow: 0 8px 0 #7a0d16, 0 22px 60px rgba(68,8,22,.42);
+}
+#s_match .portrait { width: 108px; height: 108px; }
+
+/* IMAGE 3 — Live Chat, Twist, Debrief */
+#s_chat::before, #s_twist::before, #s_debrief::before {
+  background-image: url('./Image%203.jpg'), url('./Image%203.png');
+  filter: blur(3.5px) saturate(1.04);
+}
+#s_chat::after { background: radial-gradient(circle at 50% 45%, rgba(255,238,243,.28) 0%, rgba(122,13,22,.36) 100%); }
+#s_twist::after { background: radial-gradient(circle at 50% 45%, rgba(92,8,20,.56) 0%, rgba(36,4,10,.82) 100%); }
+#s_debrief::after { background: linear-gradient(180deg, rgba(255,236,242,.35) 0%, rgba(92,10,24,.50) 100%); }
+#s_chat > .card {
+  background: rgba(255,246,249,.94);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 2.5px solid #e9adc0;
+  box-shadow: 0 8px 0 #8a2944, 0 24px 65px rgba(72,12,30,.34);
+}
+#s_chat .bub.l { background: #fff; border: 1.5px solid #f0ccd7; color: #3b1c26; }
+#s_chat .bub.r { background: #f8d4df; border: 1.5px solid #e7a8bc; color: #3b1c26; font-weight: 600; }
+
+/* Floating soft sakura petals */
+#petalLayer { position: fixed; inset: 0; z-index: 4; pointer-events: none; overflow: hidden; }
+.petal {
+  position: absolute;
+  top: -24px;
+  width: 13px;
+  height: 9px;
+  border-radius: 80% 0 80% 10%;
+  background: linear-gradient(135deg, #ffdbe7, #f59bb6);
+  opacity: .62;
+  animation: petalFall linear infinite;
+}
+@keyframes petalFall {
+  0%   { transform: translate3d(0,-10vh,0) rotate(0deg); opacity: 0; }
+  12%  { opacity: .65; }
+  88%  { opacity: .65; }
+  100% { transform: translate3d(90px,110vh,0) rotate(360deg); opacity: 0; }
+}
+
+/* Autoplay fallback pill (only appears if browser blocks audio before first click) */
+#bgmHint {
+  position: fixed;
+  top: max(56px, calc(env(safe-area-inset-top) + 48px));
+  right: 12px;
+  z-index: 14;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(58,6,11,.88);
+  color: #FFD27D;
+  border: 1.5px solid #EFA83B;
+  font-size: .82rem;
+  font-weight: 700;
+  box-shadow: 0 6px 20px rgba(0,0,0,.35);
+}
+
+/* Challenge Your Auntie Modal */
+#auntieModal {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(38,4,10,.74);
+  backdrop-filter: blur(8px);
+}
+#auntieModal.open { display: flex; }
+.auntie-card {
+  width: min(500px, 100%);
+  background: #FFF9F2;
+  color: #2B181A;
+  border: 2.5px solid #F2A7BA;
+  border-radius: 26px;
+  padding: 24px;
+  text-align: center;
+  box-shadow: 0 8px 0 #7A0D16, 0 28px 80px rgba(0,0,0,.5);
+}
+.auntie-card h2 { color: #7A0D16; margin: 8px 0 6px; font-family: 'Fraunces', Georgia, serif; }
+.auntie-badge { display: inline-block; padding: 4px 14px; border-radius: 999px; background: #F7CDD8; color: #7A0D16; font-weight: 800; font-size: .8rem; }
+.auntie-sub { margin: 0 0 12px; font-size: .92rem; color: #5b3b36; }
+.auntie-box { background: #f7ebdd; border: 1.5px dashed #c98a22; border-radius: 14px; padding: 12px 14px; font-size: .88rem; text-align: left; white-space: pre-line; word-break: break-word; color: #2B181A; }
+.auntie-wa { display: inline-flex; align-items: center; justify-content: center; padding: 12px 20px; margin: 4px; border-radius: 999px; background: #25D366; color: #0b2e17; font-weight: 800; text-decoration: none; box-shadow: 0 4px 0 #168a40; }
+#auntieModal button { color: #2B181A; background: #fff; border: 2px solid #e3c9b4; }
+#auntieModal button.pri { background: #7A0D16; color: #FAF4EC; border: 0; box-shadow: 0 4px 0 #4A070D; }
+#hud { background: rgba(58,6,11,.86); border: 1.5px solid rgba(247,205,216,.5); color: #FAF4EC; }
+#mapInfo { background: rgba(255,249,242,.94); border: 2px solid #EFA83B; }
+</style>
+
+<script type="module">
+/* 1. Soft Floating Petals */
+const petalLayer = document.getElementById('petalLayer');
+for (let i = 0; i < (innerWidth < 680 ? 7 : 12); i++) {
+  const p = document.createElement('span');
+  p.className = 'petal';
+  p.style.left = (Math.random() * 100) + 'vw';
+  p.style.animationDuration = (9 + Math.random() * 9) + 's';
+  p.style.animationDelay = (-Math.random() * 14) + 's';
+  petalLayer.appendChild(p);
+}
+
+/* 2. Autoplay Your Piano/Strings Track + Sync With Top-Right 🔊 Button */
+const bgm = document.getElementById('bgm');
+const bgmHint = document.getElementById('bgmHint');
+const soundBtn = document.getElementById('bSound');
+bgm.volume = 0.45;
+
+function isMuted() { return soundBtn && soundBtn.textContent.includes('🔇'); }
+
+function startBgm() {
+  if (isMuted()) return;
+  const p = bgm.play();
+  if (p && typeof p.then === 'function') {
+    p.then(() => {
+      bgmHint.style.display = 'none';
+      ['pointerdown', 'touchstart', 'keydown'].forEach(ev => window.removeEventListener(ev, startBgm));
+    }).catch(() => {
+      bgmHint.style.display = 'block';
+    });
+  }
+}
+
+// Attempt immediate autoplay on load, then unlock instantly on first tap/click/key anywhere
+startBgm();
+['pointerdown', 'touchstart', 'keydown'].forEach(ev => window.addEventListener(ev, startBgm, { passive: true }));
+bgmHint.addEventListener('click', startBgm);
+
+if (soundBtn) {
+  soundBtn.addEventListener('click', () => {
+    setTimeout(() => {
+      if (isMuted()) { bgm.pause(); bgmHint.style.display = 'none'; }
+      else { startBgm(); }
+    }, 20);
+  });
+}
+
+/* 3. Upgraded "Challenge Your Auntie" With Live Link + WhatsApp + Copy */
+const shareBtn = document.getElementById('share');
+const modal = document.getElementById('auntieModal');
+const preview = document.getElementById('auntiePreview');
+const copyBtn = document.getElementById('auntieCopy');
+const waBtn = document.getElementById('auntieWa');
+const nativeBtn = document.getElementById('auntieNative');
+const closeBtn = document.getElementById('auntieClose');
+
+function getChallengePayload() {
+  const url = location.protocol.startsWith('http')
+    ? location.href.split('#')[0].split('?')[0]
+    : 'https://kt2141.github.io/rice-to-meet-you/';
+  const score = document.getElementById('hScore')?.textContent?.trim() || '0';
+  const text = `🍚💘 Can your auntie beat my Rice 2 Meet You (R2MU) score of ${score}?\nTest your romance-scam instincts across 12 Asian countries!\n👉 Play free here: ${url}`; return { url, text }; }  function showMiniToast(msg) { const t = document.getElementById('toast'); if (!t) return; t.textContent = msg; t.style.display = 'block'; clearTimeout(showMiniToast.t); showMiniToast.t = setTimeout(() => { t.style.display = 'none'; }, 2400); }  if (shareBtn && modal) { shareBtn.addEventListener('click', (e) => { e.preventDefault(); e.stopImmediatePropagation(); const { url, text } = getChallengePayload(); preview.textContent = text; waBtn.href = `https://wa.me/?text=${encodeURIComponent(text)}`;
+    nativeBtn.style.display = navigator.share ? 'inline-block' : 'none';
+    modal.classList.add('open');
+    navigator.clipboard?.writeText(text).then(() => showMiniToast('Challenge + link copied!')).catch(() => {});
+  }, true);
+
+  copyBtn.addEventListener('click', () => {
+    const { text } = getChallengePayload();
+    navigator.clipboard?.writeText(text)
+      .then(() => showMiniToast('✅ Copied message + live link!'))
+      .catch(() => showMiniToast('Select & copy the text above'));
+  });
+
+  nativeBtn.addEventListener('click', () => {
+    const { url, text } = getChallengePayload();
+    navigator.share?.({ title: 'Rice 2 Meet You (R2MU)', text, url }).catch(() => {});
+  });
+
+  closeBtn.addEventListener('click', () => modal.classList.remove('open'));
+  modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
+}
+</script>
+<!-- === END R2MU UPGRADE BLOCK === -->
 </body></html>
