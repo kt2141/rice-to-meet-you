@@ -565,17 +565,35 @@ canvas#fx { z-index: 12; pointer-events: none; }
   #s_hook .titleblock { padding: 14px 12px 10px; border-radius: 22px; }
 }
 </style>
- <!-- === R2MU BACKGROUNDS + AUNTIE SHARE LINK + AUTOPLAY BGM === -->
+<!-- === R2MU AUDIO ENTRY GATE + VOICE WELCOME + BACKGROUNDS + AUNTIE SHARE === -->
 <div id="mapBg" aria-hidden="true"></div>
 <div id="petalLayer" aria-hidden="true"></div>
 
 <audio id="bgm" loop preload="auto" playsinline>
+  <source src="./AUDIO_RICE%202%20MEET%20YOU.wav" type="audio/wav">
+  <source src="./bgm.wav" type="audio/wav">
   <source src="./bgm.mp3" type="audio/mpeg">
   <source src="./bgm.m4a" type="audio/mp4">
-  <source src="./bgm.wav" type="audio/wav">
 </audio>
-<button id="bgmHint" style="display:none">🎵 Tap to enable music</button>
 
+<!-- Cinematic Entry Gate (Unlocks Voice Announcement + Music) -->
+<div id="r2muGate" role="dialog" aria-modal="true" aria-label="Welcome to Rice 2 Meet You">
+  <div class="gate-card">
+    <div class="gate-pill">✦ NTU Singapore · IN-cube · i-SEA 2026 Fellowship ✦</div>
+    <h2 class="gate-title">Welcome to Rice 2 Meet You</h2>
+    <p class="gate-sub">Group 3’s interactive cross-cultural dating simulator &amp; romance-scam literacy experience across 12 Asian countries.</p>
+    <div class="row">
+      <button class="pri" id="enterAudio">🔊 Enter with Audio</button>
+      <button id="enterMuted">🔇 Enter Silently</button>
+    </div>
+    <p class="gate-note">You can mute or unmute audio anytime using the top-right 🔊 button.</p>
+  </div>
+</div>
+
+<!-- Live Voice Announcement Caption Pill -->
+<div id="voiceBanner" role="status" aria-live="polite"></div>
+
+<!-- Challenge Your Auntie Modal (With Live Link) -->
 <div id="auntieModal" role="dialog" aria-modal="true" aria-label="Challenge Your Auntie">
   <div class="auntie-card">
     <div class="auntie-badge">💌 Viral Family Challenge</div>
@@ -593,6 +611,79 @@ canvas#fx { z-index: 12; pointer-events: none; }
 
 <style>
 canvas#gl { z-index: 1; }
+
+/* Entry Audio Gate */
+#r2muGate {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(42, 4, 10, 0.58);
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+  transition: opacity 0.45s ease;
+}
+#r2muGate.hide { opacity: 0; pointer-events: none; }
+.gate-card {
+  width: min(560px, 100%);
+  background: rgba(255, 249, 242, 0.94);
+  color: #2B181A;
+  border: 2.5px solid #F2A7BA;
+  border-radius: 28px;
+  padding: clamp(22px, 4vw, 34px);
+  text-align: center;
+  box-shadow: 0 9px 0 #7A0D16, 0 28px 80px rgba(0, 0, 0, 0.55);
+}
+.gate-pill {
+  display: inline-block;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: #F7CDD8;
+  color: #7A0D16;
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+.gate-title {
+  margin: 12px 0 8px;
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: clamp(1.75rem, 5vw, 2.45rem);
+  color: #7A0D16;
+  line-height: 1.1;
+}
+.gate-sub { margin: 0 auto 18px; max-width: 460px; font-size: 0.96rem; color: #5b3b36; }
+.gate-note { margin: 12px 0 0; font-size: 0.78rem; color: #7a5852; }
+#r2muGate button { color: #2B181A; background: #fff; border: 2px solid #e3c9b4; }
+#r2muGate button.pri {
+  background: linear-gradient(#FFD27D, #EFA83B);
+  color: #2B181A;
+  border: 0;
+  box-shadow: 0 4px 0 #a86d12;
+  font-weight: 800;
+}
+
+/* Voice Announcement Caption */
+#voiceBanner {
+  position: fixed;
+  top: max(62px, calc(env(safe-area-inset-top) + 52px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 16;
+  display: none;
+  max-width: min(560px, 92%);
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: rgba(58, 6, 11, 0.90);
+  color: #FFF9F2;
+  border: 1.5px solid #EFA83B;
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-align: center;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+}
 
 /* 3D Map Background = Landing Illustration behind transparent 3D canvas */
 #mapBg {
@@ -623,7 +714,7 @@ body.on-map #mapBg { display: block; }
   to   { transform: scale(1.055); }
 }
 
-/* Full-bleed background structure for all scenes */
+/* Full-bleed scenic backgrounds */
 #s_login, #s_setup, #s_dash, #s_team_entry, #s_match, #s_chat, #s_twist, #s_debrief {
   background: #3a060b;
 }
@@ -727,22 +818,6 @@ body.on-map #mapBg { display: block; }
   100% { transform: translate3d(90px,110vh,0) rotate(360deg); opacity: 0; }
 }
 
-/* Autoplay fallback pill (only appears if browser blocks audio before first click) */
-#bgmHint {
-  position: fixed;
-  top: max(56px, calc(env(safe-area-inset-top) + 48px));
-  right: 12px;
-  z-index: 14;
-  padding: 7px 14px;
-  border-radius: 999px;
-  background: rgba(58,6,11,.88);
-  color: #FFD27D;
-  border: 1.5px solid #EFA83B;
-  font-size: .82rem;
-  font-weight: 700;
-  box-shadow: 0 6px 20px rgba(0,0,0,.35);
-}
-
 /* Challenge Your Auntie Modal */
 #auntieModal {
   position: fixed;
@@ -789,37 +864,125 @@ for (let i = 0; i < (innerWidth < 680 ? 7 : 12); i++) {
   petalLayer.appendChild(p);
 }
 
-/* 2. Autoplay Your Piano/Strings Track + Sync With Top-Right 🔊 Button */
+/* 2. Entry Gate + Voice Announcement -> Piano Music Handoff + Mute Anytime */
+const gate = document.getElementById('r2muGate');
 const bgm = document.getElementById('bgm');
-const bgmHint = document.getElementById('bgmHint');
 const soundBtn = document.getElementById('bSound');
-bgm.volume = 0.45;
+const voiceBanner = document.getElementById('voiceBanner');
+
+const WELCOME_LINE =
+  'Welcome to Rice 2 Meet You, presented by Group 3 of the N T U i-SEA 2026 Fellowship. Find love across Asia, pause, and spot the scam.';
+
+let musicStarted = false;
+let fallbackTimer = null;
+let fadeTimer = null;
 
 function isMuted() { return soundBtn && soundBtn.textContent.includes('🔇'); }
 
-function startBgm() {
+function hideGate() {
+  gate.classList.add('hide');
+  setTimeout(() => { gate.style.display = 'none'; }, 460);
+}
+
+function fadeInBgm() {
+  clearInterval(fadeTimer);
+  let v = 0.04;
+  bgm.volume = v;
+  fadeTimer = setInterval(() => {
+    if (isMuted() || bgm.paused) { clearInterval(fadeTimer); return; }
+    v = Math.min(0.5, v + 0.04);
+    bgm.volume = v;
+    if (v >= 0.5) clearInterval(fadeTimer);
+  }, 90);
+}
+
+function startMusic() {
+  clearTimeout(fallbackTimer);
+  voiceBanner.style.display = 'none';
   if (isMuted()) return;
+  if (!musicStarted) {
+    try { bgm.currentTime = 0; } catch {}
+    musicStarted = true;
+  }
+  bgm.muted = false;
   const p = bgm.play();
-  if (p && typeof p.then === 'function') {
-    p.then(() => {
-      bgmHint.style.display = 'none';
-      ['pointerdown', 'touchstart', 'keydown'].forEach(ev => window.removeEventListener(ev, startBgm));
-    }).catch(() => {
-      bgmHint.style.display = 'block';
-    });
+  if (p && typeof p.then === 'function') p.then(fadeInBgm).catch(() => {});
+  else fadeInBgm();
+}
+
+function stopAllAudio() {
+  clearTimeout(fallbackTimer);
+  clearInterval(fadeTimer);
+  voiceBanner.style.display = 'none';
+  try { window.speechSynthesis?.cancel(); } catch {}
+  bgm.pause();
+  bgm.muted = true;
+}
+
+function speakWelcomeThenMusic() {
+  // Unlock audio playback synchronously inside click gesture (required for iOS/Chrome)
+  bgm.muted = true;
+  bgm.volume = 0.01;
+  bgm.play().catch(() => {});
+
+  if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
+    startMusic();
+    return;
+  }
+
+  try {
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(WELCOME_LINE);
+    utter.lang = 'en-SG';
+    utter.rate = 0.96;
+    utter.pitch = 1.04;
+    const voices = window.speechSynthesis.getVoices();
+    const preferred =
+      voices.find(v => /en-(SG|GB|AU|US)/i.test(v.lang) && /natural|google|samantha|victoria|karen|moira|aria/i.test(v.name)) ||
+      voices.find(v => /^en/i.test(v.lang));
+    if (preferred) utter.voice = preferred;
+
+    let finished = false;
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      startMusic();
+    };
+
+    utter.onend = finish;
+    utter.onerror = finish;
+    voiceBanner.textContent = '🎙️ “Welcome to Rice 2 Meet You…”';
+    voiceBanner.style.display = 'block';
+    window.speechSynthesis.speak(utter);
+
+    // Safety timer in case a browser does not fire onend
+    fallbackTimer = setTimeout(finish, 9500);
+  } catch {
+    startMusic();
   }
 }
 
-// Attempt immediate autoplay on load, then unlock instantly on first tap/click/key anywhere
-startBgm();
-['pointerdown', 'touchstart', 'keydown'].forEach(ev => window.addEventListener(ev, startBgm, { passive: true }));
-bgmHint.addEventListener('click', startBgm);
+// Preload browser speech voices
+if ('speechSynthesis' in window) window.speechSynthesis.getVoices();
 
+document.getElementById('enterAudio').addEventListener('click', () => {
+  hideGate();
+  if (isMuted() && soundBtn) soundBtn.click();
+  speakWelcomeThenMusic();
+});
+
+document.getElementById('enterMuted').addEventListener('click', () => {
+  hideGate();
+  if (!isMuted() && soundBtn) soundBtn.click();
+  stopAllAudio();
+});
+
+// Sync anytime the user clicks the top-right 🔊 / 🔇 button
 if (soundBtn) {
   soundBtn.addEventListener('click', () => {
     setTimeout(() => {
-      if (isMuted()) { bgm.pause(); bgmHint.style.display = 'none'; }
-      else { startBgm(); }
+      if (isMuted()) stopAllAudio();
+      else startMusic();
     }, 20);
   });
 }
@@ -838,7 +1001,26 @@ function getChallengePayload() {
     ? location.href.split('#')[0].split('?')[0]
     : 'https://kt2141.github.io/rice-to-meet-you/';
   const score = document.getElementById('hScore')?.textContent?.trim() || '0';
-  const text = `🍚💘 Can your auntie beat my Rice 2 Meet You (R2MU) score of ${score}?\nTest your romance-scam instincts across 12 Asian countries!\n👉 Play free here: ${url}`; return { url, text }; }  function showMiniToast(msg) { const t = document.getElementById('toast'); if (!t) return; t.textContent = msg; t.style.display = 'block'; clearTimeout(showMiniToast.t); showMiniToast.t = setTimeout(() => { t.style.display = 'none'; }, 2400); }  if (shareBtn && modal) { shareBtn.addEventListener('click', (e) => { e.preventDefault(); e.stopImmediatePropagation(); const { url, text } = getChallengePayload(); preview.textContent = text; waBtn.href = `https://wa.me/?text=${encodeURIComponent(text)}`;
+  const text = `🍚💘 Can your auntie beat my Rice 2 Meet You (R2MU) score of ${score}?\nTest your romance-scam instincts across 12 Asian countries!\n👉 Play free here: ${url}`;
+  return { url, text };
+}
+
+function showMiniToast(msg) {
+  const t = document.getElementById('toast');
+  if (!t) return;
+  t.textContent = msg;
+  t.style.display = 'block';
+  clearTimeout(showMiniToast.t);
+  showMiniToast.t = setTimeout(() => { t.style.display = 'none'; }, 2400);
+}
+
+if (shareBtn && modal) {
+  shareBtn.addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    const { url, text } = getChallengePayload();
+    preview.textContent = text;
+    waBtn.href = `https://wa.me/?text=${encodeURIComponent(text)}`;
     nativeBtn.style.display = navigator.share ? 'inline-block' : 'none';
     modal.classList.add('open');
     navigator.clipboard?.writeText(text).then(() => showMiniToast('Challenge + link copied!')).catch(() => {});
