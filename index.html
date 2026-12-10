@@ -488,4 +488,83 @@ body:not(.on-map) .tag{display:none!important}
 .member-name{color:var(--maroon);font-size:1.02rem;line-height:1.15}.member-country{color:#a86d12;font-family:'Plus Jakarta Sans',sans-serif;font-weight:600}
 .member-role{color:var(--esp)}
 </style>
+ <style>
+/* ===== FULL-SCREEN ILLUSTRATED LANDING BACKGROUND ===== */
+canvas#fx { z-index: 12; pointer-events: none; }
+#tools button { background: rgba(58, 6, 11, 0.82); border-color: rgba(247, 205, 216, 0.5); }
+
+#s_hook {
+  padding: 0;
+  overflow: hidden;
+  justify-content: flex-end;
+  background: #3a060b;
+}
+
+#s_hook::before {
+  content: "";
+  position: fixed;
+  inset: -2%;
+  z-index: 0;
+  background-image:
+    url('./landing.jpg'),
+    url('./Rice%20To%20Meet%20You%20-%20R2MU.jpg');
+  background-position: center center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  animation: landingDrift 18s ease-in-out infinite alternate;
+}
+
+#s_hook::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    to top,
+    rgba(48, 6, 12, 0.94) 0%,
+    rgba(64, 8, 16, 0.68) 22%,
+    rgba(58, 6, 11, 0.10) 50%,
+    rgba(48, 6, 12, 0.25) 100%
+  );
+}
+
+@keyframes landingDrift {
+  from { transform: scale(1.0); }
+  to   { transform: scale(1.055); }
+}
+
+#s_hook .titleblock {
+  position: relative;
+  z-index: 2;
+  width: min(760px, 94%);
+  margin: auto auto max(20px, env(safe-area-inset-bottom));
+  padding: 16px 22px 12px;
+  border-radius: 26px;
+  background: rgba(58, 6, 11, 0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1.5px solid rgba(247, 205, 216, 0.38);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+}
+
+/* Hides duplicate text title since your artwork already has the illustrated logo */
+#s_hook .titleblock h1 { display: none; }
+
+#s_hook .titleblock .sub {
+  margin: 0 auto 12px;
+  max-width: 600px;
+  color: #FFF9F2;
+  font-size: clamp(0.95rem, 2vw, 1.06rem);
+  font-weight: 600;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+}
+
+#s_hook .titleblock button.link { color: #F7CDD8; margin-top: 2px; }
+
+@media (max-width: 640px) {
+  #s_hook::before { background-position: 32% center; }
+  #s_hook .titleblock { padding: 14px 12px 10px; border-radius: 22px; }
+}
+</style>
 </body></html>
