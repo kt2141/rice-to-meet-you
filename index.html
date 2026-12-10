@@ -158,7 +158,7 @@ addEventListener('pointerdown',()=>sound.unlock(),{once:true});
 
 /* ---------- THREE.JS SCENE ---------- */
 const mobile=innerWidth<768;
-const renderer=new THREE.WebGLRenderer({canvas:$('#gl'),antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);
+const renderer=new THREE.WebGLRenderer({canvas:$('#gl'),antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);
 const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,200);camera.position.set(0,0,9);
 scene.add(new THREE.AmbientLight(0xffd9b0,.7));const key=new THREE.PointLight(0xffb86b,60,40);key.position.set(4,5,6);scene.add(key);
 const rim=new THREE.PointLight(0xff6b7a,40,40);rim.position.set(-5,-2,4);scene.add(rim);
@@ -240,7 +240,7 @@ function confetti(){for(let i=0;i<120;i++)bits.push({x:innerWidth/2,y:innerHeigh
 
 /* ---------- NAVIGATION ---------- */
 function show(id){document.body.classList.toggle('on-map',id==='s_map');if(id==='s_story')teaser();document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));screen=id;
- const isMap=id==='s_map';mapG.visible=isMap;hero.visible=id==='s_hook';lanterns.forEach(l=>l.visible=!isMap);controls.enabled=isMap;$('#pills').style.display=isMap?'flex':'none';
+ const isMap=id==='s_map';mapG.visible=isMap;sky.visible=!isMap;hero.visible=id==='s_hook';lanterns.forEach(l=>l.visible=!isMap);controls.enabled=isMap;$('#pills').style.display=isMap?'flex':'none';
  if(isMap){tween(camera.position,{x:0,y:8,z:9},1200);controls.target.set(-.5,0,1);renderer.domElement.style.cursor='grab';mapInfo()}
  else{camera.position.set(0,0,9);camera.lookAt(0,0,0);controls.target.set(0,0,0)}
  if(id!=='s_twist'){clearInterval(timerId)}
