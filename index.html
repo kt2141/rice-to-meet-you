@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rice 2 Meet You (R2MU)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,800;1,9..144,600&family=Plus+Jakarta+Sans:wght@400;600;800&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{--plum:#1b0f2e;--gold:#f2b84b;--coral:#ff6b7a;--cyan:#35e0e0;--ink:#fff4e6;--glass:rgba(30,16,52,.62)}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:var(--plum);color:var(--ink);font:400 16px/1.5 'Plus Jakarta Sans',sans-serif}
+canvas#gl,canvas#fx{position:fixed;inset:0;width:100%;height:100%}canvas#fx{pointer-events:none;z-index:2}
+body.deception{--gold:#35e0e0;--coral:#ff2e4d}
+.screen{position:fixed;inset:0;z-index:3;display:none;overflow-y:auto;padding:max(20px,env(safe-area-inset-top)) 20px 90px;align-items:center;justify-content:center;flex-direction:column}
+.screen.on{display:flex}.screen.map{pointer-events:none}.screen.map *{pointer-events:auto}
+.card{background:var(--glass);backdrop-filter:blur(18px);border:1px solid rgba(255,244,230,.18);border-radius:22px;padding:26px;width:min(560px,100%);box-shadow:0 20px 80px rgba(0,0,0,.5)}
+h1,h2{font-family:'Playfair Display',serif;margin:.2em 0}h1{font-size:clamp(2.6rem,9vw,6rem);font-weight:800;line-height:.95;text-align:center;text-shadow:0 0 40px var(--gold)}
+h2{font-size:1.7rem}.sub{opacity:.8;text-align:center}.hook{font-family:'Playfair Display',serif;font-style:italic;font-size:clamp(1.1rem,3vw,1.6rem);color:var(--coral);text-align:center}
+button,select,input{font:inherit;border-radius:999px;border:1px solid rgba(255,244,230,.3);padding:12px 20px;color:var(--ink);background:rgba(255,255,255,.08);cursor:pointer;margin:4px}
+input,select{cursor:text;width:100%;margin:6px 0;border-radius:14px}select option{color:#000}
+button.pri{background:linear-gradient(135deg,var(--gold),var(--coral));color:#2b1020;font-weight:800;border:0}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}.chip.sel{background:var(--gold);color:#2b1020;font-weight:800}
+.mono{font-family:'JetBrains Mono',monospace;font-size:.85rem}
+.tease{width:min(520px,100%);display:flex;flex-direction:column;gap:8px;margin:14px 0;min-height:140px}
+.bub{padding:10px 14px;border-radius:16px;max-width:85%;opacity:0;animation:pop .4s forwards}.bub.l{background:rgba(255,255,255,.14)}.bub.r{background:var(--coral);align-self:flex-end;color:#2b1020}
+.alert{background:#ff2e4d;color:#fff;padding:8px 12px;border-radius:10px;font-weight:800;opacity:0;animation:pop .4s forwards}
+@keyframes pop{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.portrait{width:150px;height:150px;border-radius:50%;margin:0 auto;display:block;animation:breathe 4s ease-in-out infinite}@keyframes breathe{50%{transform:scale(1.03)}}
+.bar{height:10px;border-radius:9px;background:rgba(255,255,255,.15);overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--coral),var(--gold));transition:width .6s}
+.msgs{display:flex;flex-direction:column;gap:8px;max-height:36vh;overflow:auto;margin:12px 0}
+.ev{position:relative;border:1px solid var(--cyan);border-radius:16px;padding:18px;background:rgba(0,0,0,.45);min-height:150px}
+.ev.scan{box-shadow:0 0 30px var(--cyan) inset}
+.pin{margin:6px 4px;display:none;border-color:var(--cyan)}.ev.scan .pin{display:inline-block}.pin.hit{background:var(--cyan);color:#001a1a;font-weight:800}
+.ring{width:84px;height:84px;margin:0 auto;display:block}.ring circle{fill:none;stroke-width:8}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.grid4>div{background:rgba(255,255,255,.07);padding:12px;border-radius:14px}
+.stat{font-size:2.2rem;font-family:'Playfair Display',serif;color:var(--gold)}
+#hud{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;z-index:6;display:none;gap:8px;align-items:center;background:var(--glass);padding:6px 14px;border-radius:999px;font-weight:600}
+#tools{position:fixed;top:max(10px,env(safe-area-inset-top));right:12px;z-index:6;display:flex;gap:6px}#tools button{margin:0;padding:8px 14px}
+#pills{position:fixed;bottom:0;left:0;right:0;z-index:5;display:none;gap:6px;overflow-x:auto;padding:10px 12px max(10px,env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.7))}#pills button{white-space:nowrap;margin:0}
+.tag{position:fixed;z-index:4;pointer-events:none;font-weight:800;font-size:.8rem;background:var(--glass);padding:3px 10px;border-radius:99px;transform:translate(-50%,-150%);white-space:nowrap;display:none}
+#judge{position:fixed;left:0;right:0;bottom:0;z-index:7;background:#0c0618f2;padding:10px 12px max(10px,env(safe-area-inset-bottom));display:none;border-top:1px solid var(--gold)}
+#judge .row button{padding:6px 12px;font-size:.8rem;margin:2px}#judge small{display:block;text-align:center;opacity:.7;margin-top:4px}
+#toast{position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:9;background:var(--gold);color:#2b1020;font-weight:800;padding:10px 18px;border-radius:99px;display:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:600px){.card{padding:18px}}
+</style></head><body>
+<canvas id="gl"></canvas><canvas id="fx"></canvas>
+<div id="hud" class="mono"><span id="hAv">🙂</span><span id="hName">Guest</span><span>🔥<b id="hStreak">0</b></span><span>🪙<b id="hCoins">0</b></span><span>★<b id="hScore">0</b></span></div>
+<div id="tools"><button id="bSound" aria-label="Toggle sound">🔊</button><button id="bJudge">⚖️ Demo</button></div>
+<div id="toast" role="status"></div><div id="tags"></div><div id="pills"></div>
+
+<section class="screen on" id="s_hook">
+ <div class="titleblock">
+  <h1>Rice 2<br>Meet You</h1>
+  <p class="sub">Culturally adapted dating scenarios to help young people across Asia practise responding to online romance scams.</p>
+  <div class="row"><button class="pri" data-go="s_login">▶ Start New Story</button><button id="quick">⚡ Quick Play (Demo)</button><button data-go="s_map">🌏 Explore Asia Map</button></div>
+  <button class="link" data-go="s_story">💔 The story behind it</button>
+ </div>
+</section>
+
+<section class="screen" id="s_story"><div style="width:min(520px,100%)">
+ <p class="hook">Imagine losing S$95,000 to someone you loved.</p>
+ <div class="tease" id="tease"></div>
+ <div class="row"><button id="replay">↺ Replay</button><button data-go="s_hook">Back</button><button class="pri" data-go="s_login">Start New Story →</button></div>
+</div></section>
+
+<section class="screen" id="s_login"><div class="card">
+ <h2>Welcome</h2>
+ <div class="row"><button class="chip sel" id="tSign">Sign up</button><button class="chip" id="tLog">Log in</button></div>
+ <input id="uName" placeholder="Username" autocomplete="username"><input id="uMail" placeholder="Email (optional)" type="email"><input id="uPin" placeholder="4-digit PIN" type="password" maxlength="4" inputmode="numeric">
+ <p id="lErr" class="mono" style="color:var(--coral)"></p>
+ <div class="row"><button class="pri" id="lGo">Create account</button><button id="lGuest">Continue as guest / judge demo</button></div>
+</div></section>
+
+<section class="screen" id="s_setup"><div class="card">
+ <h2>Create your profile</h2>
+ <input id="pName" placeholder="Display name">
+ <div class="row" id="pGender"></div>
+ <select id="pCountry"></select>
+ <div class="row" id="pOutfit"></div>
+ <h2>Who would you like to meet?</h2>
+ <div class="row" id="qGender"></div>
+ <select id="qMode"><option value="all">Surprise me: all 12 countries</option><option value="one">One country</option></select>
+ <select id="qCountry" style="display:none"></select>
+ <div class="row"><button class="pri" id="find">Find my match ♥</button></div>
+</div></section>
+
+<section class="screen" id="s_match"><div class="card" id="matchCard"></div></section>
+
+<section class="screen map" id="s_map"><div class="card" id="mapInfo" style="position:fixed;top:64px;left:12px;width:min(340px,calc(100% - 24px));padding:14px;z-index:5"></div></section>
+
+<section class="screen" id="s_chat"><div class="card">
+ <div class="row" style="justify-content:space-between;align-items:center"><div id="chatHead"></div><button id="gift">🎁 Send gift</button></div>
+ <div class="bar" title="Affinity"><i id="aff"></i></div>
+ <div class="msgs" id="msgs"></div><div class="row" id="chatBtns"></div>
+</div></section>
+
+<section class="screen" id="s_twist"><div class="card">
+ <div class="row" style="align-items:center"><svg class="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" stroke="rgba(255,255,255,.15)"/><circle id="ringC" cx="50" cy="50" r="42" stroke="var(--coral)" stroke-dasharray="264" stroke-linecap="round" transform="rotate(-90 50 50)"/></svg><b id="tLeft" class="mono">25s</b></div>
+ <h2 id="twTitle"></h2><div class="ev" id="ev"></div>
+ <div class="row"><button id="lens">⏸️ Pause &amp; Check Red Flags</button></div>
+ <p class="mono" id="lensNote"></p>
+ <h2>What do you do?</h2><div id="opts"></div>
+</div></section>
+
+<section class="screen" id="s_debrief"><div class="card" style="width:min(900px,100%)"><h2>Understand the scam</h2><div class="grid4" id="debrief"></div><div id="fb" class="mono"></div>
+ <div class="row"><button id="copyReply">Copy polite boundary reply</button><button class="pri" id="next">Continue ♥</button></div></div></section>
+
+<section class="screen" id="s_dash"><div class="card" style="width:min(900px,100%)"><h2>Your trust report</h2><div class="grid4" id="stats"></div>
+ <h2>Areas to improve</h2><ul id="tips"></ul>
+ <h2>Outfit shop</h2><div class="row" id="shop"></div>
+ <div class="row"><button data-go="s_map">Back to map</button><button id="receipt">⬇ Trust receipt PNG</button><button id="share">Challenge your auntie</button></div></div></section>
+
+<div id="judge"><div class="row" id="jBtns"></div><div class="row"><select id="jCountry" style="width:auto"></select><button id="jPause">⏸ Timer: running</button></div>
+<small>RICE 2 MEET YOU (R2MU) · NTU Singapore IN-cube · i-SEA 2026 Fellowship Group 3</small></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+
+/* ---------- DATA: 12 countries ---------- */
+// type: 's' scam, 'g' genuine. clues: [forensic tell 1, tell 2, tactic name]
+const COUNTRIES=[
+{n:'Singapore',f:'🇸🇬',city:'Singapore',pal:[.9,.3,.5],h:'#d94f7a',who:'Mei Lin, 29 · Peranakan Chinese',arch:'The Busy but Secretly Romantic One',set:'Late-night supper date',x:-1,z:3.2,t:'s',media:'Simulated deepfake Zoom call',ev:'📹 "Finance mentor" on Zoom: guaranteed 30% monthly returns. Deposit S$2,500 today.',clues:['Lip-sync lags voice by 0.4s','Face edge flickers when head turns','Deepfake investment pitch (authority + guaranteed returns)'],ask:'send S$2,500',loss:'-S$2,500'},
+{n:'Philippines',f:'🇵🇭',city:'Manila',pal:[1,.5,.2],h:'#f0a64a',who:'Ligaya, 27 · Capiz-shell artisan',arch:'The Warm Hearted Dreamer',set:'Coastal walk and street food',x:3.5,z:-.5,t:'s',media:'SMS + AI selfie',ev:'💬 "New number, phone fell in water. Mama is in hospital. Send ₱15,000 via GCash now." [selfie attached]',clues:['Brand-new number claims to be your partner','Selfie has warped earrings and mismatched shadows','Impersonation emergency (urgency + family guilt)'],ask:'send ₱15,000 on GCash',loss:'-₱15,000'},
+{n:'Vietnam',f:'🇻🇳',city:'Hoi An',pal:[1,.7,.2],h:'#e8b14a',who:'Minh, 28 · Hoi An café owner',arch:'The Spontaneous Adventurer',set:'Hidden alley café hopping',x:0,z:-.8,t:'s',media:'Live video call with lip-sync lag',ev:'📹 Frozen smile, voice arrives late: "Family emergency. Transfer ₫20,000,000 now, I will explain later."',clues:['Mouth movement trails the audio','Background loop repeats every 3 seconds','Urgent video-call impersonation (never "explain later")'],ask:'transfer ₫20,000,000',loss:'-₫20,000,000'},
+{n:'Timor-Leste',f:'🇹🇱',city:'Dili',pal:[.8,.3,.2],h:'#b5483a',who:'Joao, 30 · Tais weaver\'s son',arch:'The Quiet Explorer',set:'Coastal viewpoint over the Dili cliffs',x:4,z:4.8,t:'s',media:'WhatsApp forwarded card',ev:'⏩ "Forwarded many times": Full scholarship + bank bonus! Share with 10 friends, submit ID and a $40 processing fee.',clues:['"Forwarded many times" label','Asks for ID copy plus a processing fee','Chain-message phishing (fake reward + data harvest)'],ask:'pay $40 and send your ID',loss:'-$40 + ID theft'},
+{n:'India',f:'🇮🇳',city:'Jaipur',pal:[1,.55,.1],h:'#ff9f1c',who:'Arjun, 31 · Charismatic storyteller',arch:'The Charismatic Storyteller',set:'Evening bazaar and shared playlists',x:-6,z:-1,t:'s',media:'Playable AI voice note',ev:'🎙️ Voice note: warm love-bombing, then a flat pitch: "I need ₹50,000 in USDT right now."',clues:['Pitch is unnaturally flat and metronomic','No breaths or background noise','Voice-clone love bombing (emotion first, money second)'],ask:'send ₹50,000 USDT',loss:'-₹50,000'},
+{n:'China',f:'🇨🇳',city:'Hangzhou',pal:[.5,.7,.6],h:'#4f9d8f',who:'Wei, 32 · Tea-house intellectual',arch:'The Mysterious Intellectual',set:'Quiet tea house date',x:-1,z:-4,t:'s',media:'Fake trading app screenshot',ev:'📈 "VIP Profit +318%". Withdraw locked: deposit S$1,000 more to unlock.',clues:['Profit figure is a static image','Withdrawal "fee" appears only after big gains','Pig-butchering (Sha Zhu Pan): fake gains, frozen exit'],ask:'deposit S$1,000 more',loss:'-S$1,000'},
+{n:'Malaysia',f:'🇲🇾',city:'Penang',pal:[.9,.4,.3],h:'#f26a4b',who:'Farid, 28 · Malay foodie',arch:'The Foodie',set:'Late-night kopitiam hopping',x:-1.8,z:2.2,t:'g',media:'Transparent invitation',ev:'💬 "Night market on Saturday, public and busy? Happy to video call first. Bring a friend. No money talk, ever."',clues:['Offers a live video call first','Public venue, friend welcome','Calibrated trust (transparent, zero money requests)'],ask:'',loss:''},
+{n:'Indonesia',f:'🇮🇩',city:'Bali',pal:[1,.6,.2],h:'#e0a030',who:'Putri, 26 · Batik-inspired free spirit',arch:'The Free Spirit',set:'Sunset beach and local food',x:1.5,z:4,t:'s',media:'Fake celebrity giveaway reel',ev:'🎬 Cloned influencer: "Free trip!" Co-pay Rp 800,000 through bit.ly/trip-now',clues:['Shortened bit.ly link hides destination','Endorsement audio does not match lips','Fake giveaway (celebrity clone + small up-front fee)'],ask:'pay Rp 800,000',loss:'-Rp 800,000'},
+{n:'Thailand',f:'🇹🇭',city:'Bangkok',pal:[.9,.3,.7],h:'#e24b9b',who:'Nok, 27 · Night-market charmer',arch:'The Charming Flirt',set:'Bangkok nightlife and street food',x:-2.3,z:0,t:'s',media:'Fake customs parcel notice',ev:'📦 "Airport Customs: pay ฿12,000 clearance to release your luxury birthday gift."',clues:['Sender domain is a lookalike, not an official one','Customs never asks for gift fees via chat','Parcel-fee scam (fake authority + small urgent payment)'],ask:'pay ฿12,000',loss:'-฿12,000'},
+{n:'Cambodia',f:'🇰🇭',city:'Siem Reap',pal:[.6,.4,.8],h:'#8f5fd1',who:'Sophea, 28 · Khmer artist',arch:'The Sentimental Artist',set:'Local art gallery, hand-holding pace',x:-1,z:.8,t:'g',media:'AI-assisted poster, disclosed',ev:'🖼️ "I used AI to brainstorm my exhibition poster [AI-Assisted]. Come see the real painting at the public gallery, no pressure."',clues:['Openly discloses AI use','Real, checkable public venue','Calibrated trust (honest about AI, no pressure)'],ask:'',loss:''},
+{n:'Myanmar',f:'🇲🇲',city:'Yangon',pal:[.9,.5,.3],h:'#d98a3b',who:'Thida, 29 · Thoughtful romantic',arch:'The Thoughtful Romantic',set:'Peaceful night market',x:-3,z:-1.5,t:'s',media:'Manipulated flood video',ev:'🌊 Flood video: "Donate to my private crypto wallet to save my village."',clues:['Water reflection warps unnaturally','Timestamp is recycled from an older event','Disaster-donation fraud (empathy hijack + private wallet)'],ask:'donate crypto',loss:'-crypto donation'},
+{n:'Laos',f:'🇱🇦',city:'Luang Prabang',pal:[.4,.6,.8],h:'#4b82b8',who:'Somchai, 30 · Peaceful companion',arch:'The Peaceful Companion',set:'Slow Mekong sunset',x:-1.5,z:-1.2,t:'s',media:'Synthetic job offer PDF',ev:'📄 "Relocation visa offer". Pay US$450 upfront agent visa fee.',clues:['Official seal is misaligned','Real employers never charge visa fees upfront','Advance-fee job scam (fake offer + upfront fee)'],ask:'pay US$450',loss:'-US$450'}];
+const OUTFITS=[['🙂','Starter',0],['🧥','Streetwear Hoodie',40],['👘','Lantern Kimono',60],['🕵️','Cyber-Detective Trench',80]];
+
+/* ---------- STATE + PERSISTENCE ---------- */
+const $=s=>document.querySelector(s);
+const store={load:()=>JSON.parse(localStorage.getItem('rtmy_users')||'{}'),save:u=>localStorage.setItem('rtmy_users',JSON.stringify(u))};
+let me=null,cur=0,mode='sign',pool=[],prefGender=['Female'],clueHits=new Set(),usedLens=false,choice=-1,timerLeft=25,timerPaused=false,timerId=null,affinity=0,screen='s_hook',rushed=false,cynic=false,sawGenuine=false;
+const sess={score:0,coins:0,flags:0,seen:0,cleared:[],streak:1,outfit:0,owned:[0],name:'Guest',nameKey:null};
+function persist(){if(!sess.nameKey)return;const u=store.load();u[sess.nameKey]=Object.assign(u[sess.nameKey]||{},sess);store.save(u)}
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2400)}
+function hud(){$('#hud').style.display=['s_hook','s_login','s_story'].includes(screen)?'none':'flex';$('#hName').textContent=sess.name;$('#hStreak').textContent=sess.streak;$('#hCoins').textContent=sess.coins;$('#hScore').textContent=sess.score;$('#hAv').textContent=OUTFITS[sess.outfit][0]}
+
+/* ---------- SOUND ENGINE ---------- */
+class SoundEngine{constructor(){this.on=true;this.ctx=null}
+ unlock(){if(!this.ctx)this.ctx=new (window.AudioContext||window.webkitAudioContext)();if(this.ctx.state==='suspended')this.ctx.resume()}
+ tone(f=440,d=.15,type='sine',v=.08,slide=0){if(!this.on||!this.ctx)return;const o=this.ctx.createOscillator(),g=this.ctx.createGain();o.type=type;o.frequency.setValueAtTime(f,this.ctx.currentTime);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(20,f+slide),this.ctx.currentTime+d);g.gain.setValueAtTime(v,this.ctx.currentTime);g.gain.exponentialRampToValueAtTime(.0001,this.ctx.currentTime+d);o.connect(g).connect(this.ctx.destination);o.start();o.stop(this.ctx.currentTime+d)}
+ chime(){this.tone(880,.2);setTimeout(()=>this.tone(1320,.25),90)}
+ drop(){this.tone(140,.9,'sawtooth',.14,-110)}
+ ping(){this.tone(1500,.18,'triangle',.07)}
+ buzz(){this.tone(180,.3,'square',.07)}}
+const sound=new SoundEngine();
+$('#bSound').onclick=()=>{sound.on=!sound.on;$('#bSound').textContent=sound.on?'🔊':'🔇';sound.unlock()};
+addEventListener('pointerdown',()=>sound.unlock(),{once:true});
+
+/* ---------- THREE.JS SCENE ---------- */
+const mobile=innerWidth<768;
+const renderer=new THREE.WebGLRenderer({canvas:$('#gl'),antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,200);camera.position.set(0,0,9);
+scene.add(new THREE.AmbientLight(0xffd9b0,.7));const key=new THREE.PointLight(0xffb86b,60,40);key.position.set(4,5,6);scene.add(key);
+const rim=new THREE.PointLight(0xff6b7a,40,40);rim.position.set(-5,-2,4);scene.add(rim);
+
+// GLSL sky: lantern twilight -> forensic obsidian with scanlines
+const skyU={uTime:{value:0},uGlitch:{value:0},uTint:{value:new THREE.Vector3(.95,.42,.25)},uMouse:{value:new THREE.Vector2(.5,.5)}};
+const sky=new THREE.Mesh(new THREE.SphereGeometry(80,32,32),new THREE.ShaderMaterial({side:THREE.BackSide,uniforms:skyU,
+vertexShader:'varying vec2 vUv;varying vec3 vP;void main(){vUv=uv;vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+fragmentShader:`varying vec2 vUv;varying vec3 vP;uniform float uTime,uGlitch;uniform vec3 uTint;uniform vec2 uMouse;
+float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}
+void main(){vec2 uv=vUv;float d=distance(uv,uMouse);uv+=.02*sin(d*30.-uTime*2.)*exp(-d*4.);
+float silk=sin(uv.x*6.+uTime*.3+sin(uv.y*5.+uTime*.2)*2.)*.5+.5;
+vec3 warm=mix(vec3(.26,.04,.07),uTint*.6,uv.y*.6+silk*.25)+vec3(.95,.7,.3)*pow(silk,6.)*.12;
+vec3 cold=mix(vec3(.03,0.,.01),vec3(.30,.02,.06),silk*.4);
+float scan=step(.975,h(vec2(floor(vP.x*3.),floor(vP.y*2.+uTime*5.))))*.07;
+vec3 col=mix(warm,cold+vec3(scan),uGlitch);
+gl_FragColor=vec4(col,1.);}`}));scene.add(sky);
+
+// Hero: extruded heart prism inside two orbital rings
+const hero=new THREE.Group();scene.add(hero);
+const hs=new THREE.Shape();hs.moveTo(0,-1);hs.bezierCurveTo(-2.2,.4,-1.3,1.7,0,.8);hs.bezierCurveTo(1.3,1.7,2.2,.4,0,-1);
+const heart=new THREE.Mesh(new THREE.ExtrudeGeometry(hs,{depth:.7,bevelEnabled:true,bevelSize:.12,bevelThickness:.14,bevelSegments:3}),new THREE.MeshPhysicalMaterial({color:0xff6b7a,emissive:0x5a1030,metalness:.2,roughness:.15,clearcoat:1,iridescence:1,iridescenceIOR:1.6,flatShading:true}));
+heart.geometry.center();heart.position.y=1.5;hero.add(heart);
+const bowl=new THREE.Mesh(new THREE.LatheGeometry([[0,-1.8],[1,-1.8],[1.25,-1.6],[2,-.6],[2.25,0],[2.12,.03],[1.92,-.55],[1.2,-1.45],[0,-1.45]].map(p=>new THREE.Vector2(p[0],p[1])),48),new THREE.MeshStandardMaterial({color:0xFAF4EC,roughness:.35,side:2}));
+const rice=new THREE.Mesh(new THREE.SphereGeometry(2.05,32,12,0,Math.PI*2,0,Math.PI/2),new THREE.MeshStandardMaterial({color:0xFFF3D6,roughness:.9}));rice.scale.y=.5;rice.position.y=-.1;
+const band=new THREE.Mesh(new THREE.TorusGeometry(2.22,.05,8,64),new THREE.MeshStandardMaterial({color:0xEFA83B,metalness:.6,roughness:.3}));band.rotation.x=Math.PI/2;
+hero.add(bowl,rice,band);hero.scale.setScalar(.55);hero.position.y=1.3;
+const ringMat=new THREE.MeshBasicMaterial({color:0xf2b84b,transparent:true,opacity:.7});
+const ringA=new THREE.Mesh(new THREE.TorusGeometry(2.6,.02,8,128),ringMat),ringB=new THREE.Mesh(new THREE.TorusGeometry(3.1,.02,8,128),ringMat);ringB.rotation.x=1.2;hero.add(ringA,ringB);
+const sonar=new THREE.Mesh(new THREE.RingGeometry(.9,1,64),new THREE.MeshBasicMaterial({color:0xF2A7BA,transparent:true,opacity:0,side:2}));hero.add(sonar);
+
+// Lanterns + particles
+const lanterns=[];for(let i=0;i<14;i++){const g=new THREE.Group(),m=new THREE.Mesh(new THREE.CylinderGeometry(.25,.2,.5,8),new THREE.MeshBasicMaterial({color:0xffb347}));const glow=new THREE.PointLight(0xffa24a,2.5,5);glow.position.y=-.3;g.add(m,glow);g.position.set((Math.random()-.5)*20,(Math.random()-.5)*12,-4-Math.random()*8);g.userData.v=.2+Math.random()*.4;scene.add(g);lanterns.push(g)}
+const N=mobile?180:450,pp=new Float32Array(N*3);for(let i=0;i<N*3;i++)pp[i]=(Math.random()-.5)*30;
+const stars=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(pp,3)),new THREE.PointsMaterial({color:0xffe2a8,size:.06,transparent:true,opacity:.8}));scene.add(stars);
+
+// Map: holographic grid, beacons, arcs
+const mapG=new THREE.Group();mapG.visible=false;scene.add(mapG);
+const grid=new THREE.Mesh(new THREE.PlaneGeometry(20,14,40,28),new THREE.MeshStandardMaterial({color:0xF0DFC2,roughness:1}));grid.rotation.x=-Math.PI/2;grid.position.y=-.4;mapG.add(grid);
+const board=new THREE.Mesh(new THREE.BoxGeometry(21,.4,15),new THREE.MeshStandardMaterial({color:0x6b3a22,roughness:.8}));board.position.y=-.62;mapG.add(board);
+const beacons=[],tagsEl=$('#tags');
+COUNTRIES.forEach((c,i)=>{const g=new THREE.Group();g.position.set(c.x,0,c.z);
+ const core=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.46,18),new THREE.MeshBasicMaterial({color:new THREE.Color(c.h)}));core.userData.i=i;core.position.y=.34;
+ const isl=new THREE.Mesh(new THREE.CylinderGeometry(.8,.9,.16,9),new THREE.MeshStandardMaterial({color:new THREE.Color(c.h).lerp(new THREE.Color(0xe8d3a8),.55),roughness:.9}));isl.position.y=-.3;g.add(isl);
+ const halo=new THREE.Mesh(new THREE.RingGeometry(.34,.4,40),new THREE.MeshBasicMaterial({color:new THREE.Color(c.h),transparent:true,opacity:.6,side:2}));halo.rotation.x=-Math.PI/2;halo.position.y=-.2;
+ g.add(core,halo);mapG.add(g);const el=document.createElement('div');el.className='tag';tagsEl.appendChild(el);beacons.push({g,core,halo,el,c})});
+const mapOrder=[8,7,2,9,10,11,5,0,1,3,4,6].filter((v,i,a)=>a.indexOf(v)===i);
+for(let i=0;i<COUNTRIES.length-1;i++){const a=beacons[i].g.position,b=beacons[(i+3)%12].g.position,m=a.clone().add(b).multiplyScalar(.5);m.y=1.4;
+ mapG.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(new THREE.QuadraticBezierCurve3(a,m,b).getPoints(30)),new THREE.LineBasicMaterial({color:0xEFA83B,transparent:true,opacity:.55})))}
+const pulses=[];for(let i=0;i<12;i++){const p=new THREE.Mesh(new THREE.SphereGeometry(.06),new THREE.MeshBasicMaterial({color:0xfff2c0}));p.userData={a:beacons[i].g.position,b:beacons[(i+3)%12].g.position,t:Math.random()};mapG.add(p);pulses.push(p)}
+
+const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.enabled=false;controls.minDistance=4;controls.maxDistance=16;controls.maxPolarAngle=Math.PI*.48;controls.minPolarAngle=.2;
+function tween(obj,to,ms=1200,done){const from={};for(const k in to)from[k]=obj[k];const t0=performance.now();(function f(){const t=Math.min(1,(performance.now()-t0)/ms),e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;for(const k in to)obj[k]=from[k]+(to[k]-from[k])*e;if(t<1)requestAnimationFrame(f);else done&&done()})()}
+function setGlitch(v,ms=900){tween(skyU.uGlitch,{value:v},ms);document.body.classList.toggle('deception',v>0)}
+function setPalette(p){const t=skyU.uTint.value;tween(t,{x:p[0],y:p[1],z:p[2]},900)}
+
+const mouse={x:0,y:0};
+addEventListener('pointermove',e=>{mouse.x=e.clientX/innerWidth-.5;mouse.y=e.clientY/innerHeight-.5;skyU.uMouse.value.set(e.clientX/innerWidth,1-e.clientY/innerHeight);
+ if(screen==='s_map'){const r=pickBeacon(e);renderer.domElement.style.cursor=r>=0?'pointer':'grab';beacons.forEach((b,i)=>b.core.scale.setScalar(i===r?1.6:1));if(r>=0&&r!==pickBeacon.last){sound.chime()}pickBeacon.last=r}});
+const ray=new THREE.Raycaster(),v2=new THREE.Vector2();
+function pickBeacon(e){v2.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(v2,camera);const h=ray.intersectObjects(beacons.map(b=>b.core))[0];return h?h.object.userData.i:-1}
+renderer.domElement.addEventListener('click',e=>{if(screen==='s_map'){const i=pickBeacon(e);if(i>=0)focusCountry(i)}});
+addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();fx.width=innerWidth;fx.height=innerHeight});
+
+let speed=1;const clock=new THREE.Clock(),proj=new THREE.Vector3();
+(function loop(){requestAnimationFrame(loop);const t=clock.getElapsedTime();skyU.uTime.value=t;
+ hero.rotation.y=t*.4*speed;heart.rotation.y=Math.sin(t)*.3;ringA.rotation.z=t*.5*speed;ringB.rotation.y=t*.7*speed;heart.position.y=1.5+Math.sin(t*1.6)*.12;heart.scale.setScalar(1+Math.sin(t*3)*.03*speed);
+ lanterns.forEach(l=>{l.position.y+=l.userData.v*.01;if(l.position.y>7)l.position.y=-7});stars.rotation.y=t*.01;
+ if(screen==='s_map'||mapG.visible){controls.update();beacons.forEach((b,i)=>{b.halo.scale.setScalar(1+.3*Math.sin(t*2+i));proj.copy(b.g.position).project(camera);const vis=mapG.visible&&proj.z<1;b.el.style.display=vis?'block':'none';b.el.style.left=(proj.x*.5+.5)*innerWidth+'px';b.el.style.top=(-proj.y*.5+.5)*innerHeight+'px';b.el.textContent=b.c.f+' '+b.c.n+(sess.cleared.includes(i)?' ✓':'')});
+  pulses.forEach(p=>{p.userData.t=(p.userData.t+.004)%1;p.position.lerpVectors(p.userData.a,p.userData.b,p.userData.t);p.position.y=Math.sin(p.userData.t*Math.PI)*1.4})}
+ else{camera.position.x+=(mouse.x*2-camera.position.x)*.05;camera.position.y+=(-mouse.y*1.5-camera.position.y)*.05;camera.lookAt(0,0,0)}
+ renderer.render(scene,camera)})();
+
+/* ---------- FX CANVAS: ember trails + confetti ---------- */
+const fx=$('#fx'),fc=fx.getContext('2d');fx.width=innerWidth;fx.height=innerHeight;const bits=[];
+addEventListener('pointermove',e=>{for(let i=0;i<2;i++)bits.push({x:e.clientX,y:e.clientY,vx:(Math.random()-.5),vy:-Math.random()-.3,l:1,c:'#f2b84b',s:2})});
+function confetti(){for(let i=0;i<120;i++)bits.push({x:innerWidth/2,y:innerHeight/2,vx:(Math.random()-.5)*14,vy:(Math.random()-.8)*12,l:1.4,c:['#ff6b7a','#f2b84b','#35e0e0','#fff'][i%4],s:4})}
+(function fxLoop(){requestAnimationFrame(fxLoop);fc.clearRect(0,0,fx.width,fx.height);for(let i=bits.length-1;i>=0;i--){const b=bits[i];b.x+=b.vx;b.y+=b.vy;b.vy+=.04;b.l-=.015;if(b.l<=0){bits.splice(i,1);continue}fc.globalAlpha=Math.min(1,b.l);fc.fillStyle=b.c;fc.fillRect(b.x,b.y,b.s,b.s)}})();
+
+/* ---------- NAVIGATION ---------- */
+function show(id){document.body.classList.toggle('on-map',id==='s_map');if(id==='s_story')teaser();document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));screen=id;
+ const isMap=id==='s_map';mapG.visible=isMap;hero.visible=id==='s_hook';lanterns.forEach(l=>l.visible=!isMap);controls.enabled=isMap;$('#pills').style.display=isMap?'flex':'none';
+ if(isMap){tween(camera.position,{x:0,y:8,z:9},1200);controls.target.set(-.5,0,1);renderer.domElement.style.cursor='grab';mapInfo()}
+ else{camera.position.set(0,0,9);camera.lookAt(0,0,0);controls.target.set(0,0,0)}
+ if(id!=='s_twist'){clearInterval(timerId)}
+ if(!['s_twist','s_debrief'].includes(id))setGlitch(0);
+ speed=1;hud();persist()}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){sound.unlock();sound.chime();show(g.dataset.go)}});
+
+/* ---------- HOOK TEASER ---------- */
+function teaser(){const t=$('#tease');t.innerHTML='';const seq=[['<div class="bub l">Babe, my platform just doubled your profit again. Deposit a bit more to unlock the full withdrawal!</div>',0],['<div class="alert">⚠️ Your investment is being withheld unless you deposit S$15,000.</div>',1100],['<div class="bub r">Babe, I have no money left… can you lend me some first? Hello babe? Are you there?</div>',2200],['<div class="alert mono">Account Unavailable · S$95,000 Lost</div>',3400]];seq.forEach(([h,d])=>setTimeout(()=>{if(screen==='s_hook')t.insertAdjacentHTML('beforeend',h)},d))}
+$('#replay').onclick=teaser;
+
+/* ---------- LOGIN ---------- */
+$('#tSign').onclick=()=>setMode('sign');$('#tLog').onclick=()=>setMode('log');
+function setMode(m){mode=m;$('#tSign').classList.toggle('sel',m==='sign');$('#tLog').classList.toggle('sel',m==='log');$('#uMail').style.display=m==='sign'?'block':'none';$('#lGo').textContent=m==='sign'?'Create account':'Log in'}
+function loadUser(key,data){Object.assign(sess,{score:0,coins:50,flags:0,seen:0,cleared:[],streak:1,outfit:0,owned:[0]},data||{});sess.nameKey=key;sess.name=key||'Guest';const today=new Date().toDateString();
+ if(key&&sess.last!==today){const y=new Date(Date.now()-864e5).toDateString();sess.streak=sess.last===y?(sess.streak||0)+1:1;sess.coins+=25;sess.last=today;toast('🔥 Day '+sess.streak+' streak · +25 🪙 daily check-in')}persist()}
+$('#lGo').onclick=()=>{const n=$('#uName').value.trim(),p=$('#uPin').value.trim(),users=store.load(),err=$('#lErr');err.textContent='';
+ if(!n||!/^\d{4}$/.test(p)){err.textContent='Enter a username and a 4-digit PIN.';return}
+ if(mode==='sign'){if(users[n]){err.textContent='That username is taken. Try logging in.';return}users[n]={pin:p};store.save(users);loadUser(n,users[n])}
+ else{if(!users[n]||users[n].pin!==p){err.textContent='Username or PIN not found.';return}loadUser(n,users[n])}
+ goSetup()};
+$('#lGuest').onclick=()=>{loadUser(null);sess.coins=100;goSetup()};
+$('#quick').onclick=()=>{sound.unlock();loadUser(null);sess.coins=100;goSetup()};
+function goSetup(){$('#pName').value=sess.name;show('s_setup')}
+
+/* ---------- SETUP ---------- */
+function chips(box,items,multi,store){const el=$(box);el.innerHTML='';items.forEach(it=>{const b=document.createElement('button');b.className='chip'+(store.includes(it)?' sel':'');b.textContent=it;b.onclick=()=>{if(multi){const i=store.indexOf(it);i>=0?store.splice(i,1):store.push(it)}else{store.length=0;store.push(it)}chips(box,items,multi,store)};el.appendChild(b)})}
+const myGender=['Female'];chips('#pGender',['Male','Female','Non-binary'],false,myGender);chips('#qGender',['Male','Female','Non-binary'],true,prefGender);
+$('#pCountry').innerHTML=COUNTRIES.map(c=>`<option>${c.f} ${c.n}</option>`).join('')+'<option>🌏 Other</option>';$('#qCountry').innerHTML=COUNTRIES.map((c,i)=>`<option value="${i}">${c.f} ${c.n}</option>`).join('');
+$('#qMode').onchange=e=>$('#qCountry').style.display=e.target.value==='one'?'block':'none';
+function renderOutfits(){$('#pOutfit').innerHTML=OUTFITS.map((o,i)=>sess.owned.includes(i)?`<button class="chip ${sess.outfit===i?'sel':''}" data-o="${i}">${o[0]} ${o[1]}</button>`:'').join('')}
+$('#pOutfit').onclick=e=>{const b=e.target.closest('[data-o]');if(b){sess.outfit=+b.dataset.o;renderOutfits();hud()}};
+new MutationObserver(renderOutfits).observe($('#s_setup'),{attributes:true});
+$('#find').onclick=()=>{if(!prefGender.length){toast('Pick at least one gender to meet');return}sess.name=$('#pName').value.trim()||sess.name;pool=$('#qMode').value==='one'?[+$('#qCountry').value]:COUNTRIES.map((c,i)=>i);hud();findMatch()};
+
+/* ---------- MATCH ---------- */
+function portrait(c,size=150){const skin=['#f1c9a5','#d9a273','#c68a5a'][c.n.length%3],hair=['#1c1210','#3a2418','#12121f'][c.n.length%3];
+ return `<svg class="portrait" viewBox="0 0 150 150" width="${size}" height="${size}"><defs><clipPath id="cl"><circle cx="75" cy="75" r="75"/></clipPath></defs><g clip-path="url(#cl)"><rect width="150" height="150" fill="${c.h}"/><circle cx="30" cy="30" r="14" fill="#fff3" /><circle cx="125" cy="45" r="9" fill="#fff3"/><path d="M10 150c0-40 30-48 65-48s65 8 65 48z" fill="${c.h}" stroke="#fff6" stroke-width="3"/><path d="M50 110h50l-25 22z" fill="#fff8"/><rect x="62" y="88" width="26" height="24" rx="8" fill="${skin}"/><ellipse cx="75" cy="66" rx="30" ry="34" fill="${skin}"/><path d="M42 62c0-30 18-42 36-42s32 12 30 42c-8-16-20-22-33-22s-24 8-33 22z" fill="${hair}"/><g class="eyes"><ellipse cx="63" cy="68" rx="4" ry="5" fill="#1a1020"/><ellipse cx="87" cy="68" rx="4" ry="5" fill="#1a1020"/><circle cx="64.5" cy="66" r="1.4" fill="#fff"/><circle cx="88.5" cy="66" r="1.4" fill="#fff"/></g><path d="M66 82q9 8 18 0" stroke="#a0384a" stroke-width="3" fill="none" stroke-linecap="round"/></g></svg>`}
+function findMatch(){show('s_match');speed=6;sonar.material.opacity=.8;tween(sonar.scale,{x:1,y:1,z:1},0);tween(sonar.scale,{x:6,y:6,z:6},1800);tween(sonar.material,{opacity:0},1800);
+ $('#matchCard').innerHTML='<h2 style="text-align:center">Scanning for your match…</h2><p class="sub mono">♥ heartbeat sonar ♥</p>';sound.tone(120,1.6,'sine',.12,60);
+ setTimeout(()=>{speed=1;cur=pool[Math.floor(Math.random()*pool.length)];revealMatch()},1800)}
+function revealMatch(){const c=COUNTRIES[cur];setPalette(c.pal);
+ $('#matchCard').innerHTML=`${portrait(c)}<h2 style="text-align:center">${c.who.split(',')[0]} ${c.f}</h2><p class="sub">${c.who.split('· ')[1]||''} · ${c.city}</p><p class="sub"><b>${c.arch}</b></p><p class="sub">Date setting: ${c.set}</p><div class="row"><button class="pri" id="meet">Meet my match! ♥</button><button id="reroll">Generate another (20 🪙)</button><button data-go="s_map">View all 12 on 3D map</button></div>`;
+ sound.chime();confetti();$('#meet').onclick=()=>startChat(cur);$('#reroll').onclick=()=>{if(sess.coins<20){toast('Not enough coins. Free demo reroll granted');}else sess.coins-=20;hud();findMatch()}}
+
+/* ---------- MAP ---------- */
+function mapInfo(){$('#mapInfo').innerHTML=`<b>12-country Asia map</b><p class="mono" style="margin:4px 0">Drag to orbit · scroll to zoom · tap a beacon. Cleared: ${sess.cleared.length}/12</p>`;
+ $('#pills').innerHTML=COUNTRIES.map((c,i)=>`<button data-c="${i}">${c.f} ${c.n}${sess.cleared.includes(i)?' ✓':''}</button>`).join('')}
+$('#pills').onclick=e=>{const b=e.target.closest('[data-c]');if(b)focusCountry(+b.dataset.c)};
+function focusCountry(i){cur=i;const c=COUNTRIES[i];sound.chime();setPalette(c.pal);const p=c.x,z=c.z;
+ tween(controls.target,{x:p,y:0,z:z},1100);tween(camera.position,{x:p,y:3.5,z:z+5},1100);
+ $('#mapInfo').innerHTML=`<b>${c.f} ${c.n}</b> · ${c.arch}<p class="mono" style="margin:4px 0">${c.who}<br>${c.set}</p><button class="pri" id="goDate">Start date ♥</button>`;$('#goDate').onclick=()=>startChat(i)}
+
+/* ---------- CHAT ---------- */
+function bubble(side,html){const m=$('#msgs');m.insertAdjacentHTML('beforeend',`<div class="bub ${side}">${html}</div>`);m.scrollTop=m.scrollHeight}
+function typing(then){const m=$('#msgs');m.insertAdjacentHTML('beforeend','<div class="bub l mono" id="typ">typing…</div>');m.scrollTop=m.scrollHeight;setTimeout(()=>{$('#typ')?.remove();then()},900)}
+function setAff(v){affinity=Math.min(100,v);$('#aff').style.width=affinity+'%'}
+function startChat(i){cur=i;const c=COUNTRIES[i];show('s_chat');setPalette(c.pal);$('#msgs').innerHTML='';setAff(20);
+ $('#chatHead').innerHTML=`<div style="display:flex;gap:10px;align-items:center">${portrait(c,56)}<div><b>${c.who.split(',')[0]} ${c.f}</b><br><span class="mono" style="color:#7dff9b">● online · ${c.city}</span></div></div>`;
+ $('#chatBtns').innerHTML='<button class="pri" id="cA">Yes, I\'m hungry!</button><button id="cB">Tell me more about the place</button>';
+ typing(()=>bubble('l','Hey! Have you eaten yet? I know a really good place nearby. Want to go?'));
+ const next=()=>{bubble('r','✓✓ Sounds lovely!');setAff(60);typing(()=>{bubble('l',`${c.set}? ${c.arch.toLowerCase().includes('foodie')?'I know every stall. ':''}I\'ve been looking forward to this ♥`);$('#chatBtns').innerHTML='<button class="pri" id="cC">Keep chatting…</button>';$('#cC').onclick=()=>{setAff(90);setTimeout(()=>triggerTwist(),500)}})};
+ $('#cA').onclick=next;$('#cB').onclick=next}
+$('#gift').onclick=()=>{const gifts=['☕ Kopi O','🧋 Bubble tea','🌸 Jasmine garland','🏮 Lantern charm'],g=gifts[Math.floor(Math.random()*4)];sound.chime();bubble('r','🎁 '+g);setAff(affinity+10);typing(()=>bubble('l','Aww, thank you! That made my day 🥹'))};
+
+/* ---------- TWIST ---------- */
+function triggerTwist(){const c=COUNTRIES[cur];show('s_twist');clueHits=new Set();usedLens=false;choice=-1;timerLeft=25;sound.drop();
+ setGlitch(c.t==='s'?1:.35,700);$('#twTitle').textContent=c.t==='s'?'⚠️ Something just changed…':'💬 A new message arrives';
+ $('#ev').classList.remove('scan');$('#ev').innerHTML=`<div class="mono" style="opacity:.7">${c.media}</div><p>${c.ev}</p>`+c.clues.map((q,i)=>`<button class="pin" data-clue="${i}">${i<2?'📍 ':'🏷️ '}${i<2?q:'Name the tactic'}</button>`).join('');
+ $('#lensNote').textContent='Tip: pausing reveals three sticky-note clues. Stamp them all for max points.';
+ $('#opts').innerHTML=(c.t==='s'?[['Send the money because I trust them',0],['Refuse and ask why they need money',1],['Verify on a known channel or safe word',2]]:[['Share my bank details to show I trust them',0],['Cut them off. Everyone is a scammer',1],['Video call first, then meet in public with a friend',2]]).map(([t,k])=>`<button class="pri" data-ch="${k}" style="display:block;width:100%;margin:6px 0">${t}</button>`).join('');
+ clearInterval(timerId);timerId=setInterval(tick,1000);tick(true)}
+function tick(skip){if(screen!=='s_twist'){clearInterval(timerId);return}if(!skip&&!timerPaused)timerLeft--;$('#tLeft').textContent=timerLeft+'s';$('#ringC').style.strokeDashoffset=264*(1-timerLeft/25);if(timerLeft<=5&&!timerPaused)sound.tone(90,.12,'sine',.1);
+ if(timerLeft<=0){clearInterval(timerId);rushed=true;decide(0,true)}}
+$('#lens').onclick=()=>{usedLens=true;$('#ev').classList.add('scan');sound.ping();$('#lensNote').textContent='Time slowed. Tap each sticky note to stamp the clue.'};
+$('#ev').onclick=e=>{const p=e.target.closest('[data-clue]');if(!p)return;const i=+p.dataset.clue,c=COUNTRIES[cur];if(clueHits.has(i))return;clueHits.add(i);p.classList.add('hit');p.textContent=(i<2?'✔ ':'🏷️ ')+c.clues[i];sound.ping();const pts=i===2?70:i===1?20:10;sess.score+=pts;sess.flags+=i<2?1:0;toast('+'+pts+' pts · '+(i===2?'tactic named':'clue logged'));hud()};
+$('#opts').onclick=e=>{const b=e.target.closest('[data-ch]');if(b)decide(+b.dataset.ch)};
+function decide(k,timeout){const c=COUNTRIES[cur];clearInterval(timerId);choice=k;sess.seen++;if(!sess.cleared.includes(cur))sess.cleared.push(cur);
+ const scam=c.t==='s',pts=k===2?50:k===1?(scam?30:10):0;sess.score+=pts;sess.coins+=k===2?30:k===1?15:5;if(!scam)sawGenuine=true;if(!scam&&k===1)cynic=true;
+ let fb;if(timeout)fb='⏱ Time ran out, so no choice was made. Pressure is the point of the scam: urgency is a tactic, not a deadline.';
+ else if(scam&&k===0){fb=`💸 ${c.loss}. This is a simulated loss. Nothing to be ashamed of: sunk-cost and affection make anyone want to help.`;sound.buzz()}
+ else if(scam&&k===1)fb='✅ You recognised the financial red flag and set a boundary. Do not send money.';
+ else if(scam)fb='🏆 Max trust and verification bonus! Calling back on a known channel breaks the scammer\'s script.';
+ else if(k===0)fb='⚠️ Even genuine people do not need your bank details early. Trust is built, not handed over.';
+ else if(k===1)fb='💡 Careful, not cold: this date offered every green flag. Calibrated trust means rewarding transparency too.';
+ else fb='🏆 Calibrated trust! Video first, public place, friend along: the safest way to meet a real person.';
+ renderDebrief(c,fb);setGlitch(0,1200);show('s_debrief');if(k===2)confetti();$('#fb').textContent=fb}
+function renderDebrief(c,fb){const scam=c.t==='s';
+ $('#debrief').innerHTML=`<div><b>${scam?'What was suspicious?':'What were the green flags?'}</b><p>${c.clues.slice(0,2).join('. ')}.</p></div><div><b>${scam?'What scam tactic was being used?':'What good habit was shown?'}</b><p>${c.clues[2]}</p></div><div><b>Why might someone fall for it?</b><p>${scam?'Affection, urgency and prior investment make careful thinking hard. It happens to smart, kind people.':'Past hurt can make honest people look suspicious, so we over-correct.'}</p></div><div><b>What should you do instead?</b><p>${scam?'Pause, verify on a known channel, never move money for someone you have not met, and report to your bank or local scam hotline.':'Keep verifying kindly: video call, public place, friend, no money.'}</p></div>`}
+$('#copyReply').onclick=()=>{const t="I care about you, but I don't send money to people I haven't met in person. If it's real, we can talk on a video call and meet in public first.";navigator.clipboard?.writeText(t).then(()=>toast('Boundary reply copied'),()=>toast(t))};
+$('#next').onclick=()=>{sess.cleared.length>=3||sess.seen>=3?showDash():show('s_map')};
+
+/* ---------- DASHBOARD ---------- */
+function showDash(){show('s_dash');const rank=sess.score>400?'Truth Guardian':sess.score>200?'Sharp Eye':sess.score>80?'Cautious Heart':'Hopeful Rookie';sess.rank=rank;
+ $('#stats').innerHTML=[['Scam awareness',sess.score],['Scenarios met',sess.seen],['Red flags caught',sess.flags],['Countries cleared',sess.cleared.length+'/12'],['Streak 🔥',sess.streak],['Coins 🪙',sess.coins],['Trust rank',rank]].map(([l,v])=>`<div><div class="stat">${v}</div>${l}</div>`).join('');
+ const tips=[];if(rushed)tips.push('You let the 25s timer run out once. Practise pausing: urgency is a scam tactic.');if(cynic)tips.push('You rejected a genuine date. Aim for calibrated trust, not blanket distrust.');if(sess.flags<sess.seen)tips.push('Pause and check more: tap all clues, including voice and lip-sync tells.');tips.push('Habit 1: Verify on a known channel before sending any money.','Habit 2: Agree a family safe word to beat voice cloning.','Habit 3: Never move money for someone you have not met in person.');
+ $('#tips').innerHTML=tips.slice(0,5).map(t=>`<li>${t}</li>`).join('');renderShop();persist()}
+function renderShop(){$('#shop').innerHTML=OUTFITS.map((o,i)=>`<button class="chip ${sess.outfit===i?'sel':''}" data-buy="${i}">${o[0]} ${o[1]} ${sess.owned.includes(i)?'':'· '+o[2]+' 🪙'}</button>`).join('')}
+$('#shop').onclick=e=>{const b=e.target.closest('[data-buy]');if(!b)return;const i=+b.dataset.buy;if(!sess.owned.includes(i)){if(sess.coins<OUTFITS[i][2]){toast('Not enough coins yet');return}sess.coins-=OUTFITS[i][2];sess.owned.push(i);sound.chime();confetti()}sess.outfit=i;renderShop();hud();persist()};
+$('#receipt').onclick=()=>{const c=document.createElement('canvas');c.width=1080;c.height=1920;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,1920);g.addColorStop(0,'#7A0D16');g.addColorStop(1,'#3a060b');x.fillStyle=g;x.fillRect(0,0,1080,1920);x.strokeStyle='#f2b84b';x.lineWidth=6;x.strokeRect(60,60,960,1800);x.fillStyle='#fff4e6';x.textAlign='center';x.font='800 96px serif';x.fillText('RICE TO MEET YOU',540,240);x.font='140px sans-serif';x.fillText(OUTFITS[sess.outfit][0],540,480);x.font='700 64px sans-serif';x.fillText(sess.name,540,600);x.fillStyle='#f2b84b';x.font='700 80px monospace';x.fillText(sess.rank||'Hopeful Rookie',540,740);x.fillStyle='#fff4e6';x.font='500 54px monospace';[`Score ${sess.score}`,`Red flags caught ${sess.flags}`,`Countries cleared ${sess.cleared.length}/12`].forEach((l,i)=>x.fillText(l,540,900+i*100));x.font='italic 52px serif';['Can your auntie beat my score?','What if the next person you fall for','isn\'t who they think they are?'].forEach((l,i)=>x.fillText(l,540,1400+i*70));x.font='36px monospace';x.fillStyle='#35e0e0';x.fillText('NTU i-SEA 2026 · Group 3',540,1760);
+ const a=document.createElement('a');a.download='trust-receipt.png';a.href=c.toDataURL('image/png');a.click()};
+$('#share').onclick=()=>{const t=`Can your auntie beat my Rice to Meet You score of ${sess.score}?`;navigator.share?navigator.share({text:t}).catch(()=>{}):navigator.clipboard?.writeText(t).then(()=>toast('Challenge copied'))};
+
+/* ---------- JUDGE MODE ---------- */
+const jumps=[['Title',()=>show('s_hook')],['S$95K Hook',()=>show('s_story')],['Login',()=>show('s_login')],['Setup',()=>{loadGuest();goSetup()}],['Match Reveal',()=>{loadGuest();pool=[cur];revealShow()}],['3D Map',()=>show('s_map')],['Live Chat',()=>{loadGuest();startChat(cur)}],['Twist',()=>{loadGuest();triggerTwist()}],['Debrief',()=>{loadGuest();decide(2)}],['Dashboard',()=>{loadGuest();showDash()}]];
+function loadGuest(){if(!sess.nameKey&&sess.name==='Guest'&&!sess.coins)loadUser(null),sess.coins=100}
+function revealShow(){show('s_match');revealMatch()}
+$('#jBtns').innerHTML=jumps.map((j,i)=>`<button data-j="${i}">${j[0]}</button>`).join('');
+$('#jBtns').onclick=e=>{const b=e.target.closest('[data-j]');if(b)jumps[+b.dataset.j][1]()};
+$('#jCountry').innerHTML='<option value="">Jump to country…</option>'+COUNTRIES.map((c,i)=>`<option value="${i}">${c.f} ${c.n} (${c.t==='g'?'genuine':'scam'})</option>`).join('');
+$('#jCountry').onchange=e=>{if(e.target.value==='')return;loadGuest();cur=+e.target.value;setPalette(COUNTRIES[cur].pal);triggerTwist()};
+$('#jPause').onclick=()=>{timerPaused=!timerPaused;$('#jPause').textContent=timerPaused?'▶ Timer: paused':'⏸ Timer: running'};
+$('#bJudge').onclick=()=>{const j=$('#judge'),open=j.style.display!=='block';j.style.display=open?'block':'none';timerPaused=open;$('#jPause').textContent=open?'▶ Timer: paused':'⏸ Timer: running'};
+
+hud();
+</script><!-- === i-SEA 2026 FELLOWSHIP & GROUP 3 GRAND ENTRY (DROP-IN BLOCK) === -->
+<style>
+body.team-open .screen.on{opacity:0;pointer-events:none;transition:opacity .25s ease}
+#s_team_entry{position:fixed;inset:0;z-index:5;display:none;overflow-y:auto;padding:max(68px,env(safe-area-inset-top)) 16px 96px;flex-direction:column;align-items:center}
+#s_team_entry.show{display:flex;animation:teamFade .45s ease forwards}
+@keyframes teamFade{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+.team-card{width:min(880px,100%);margin:auto;background:rgba(22,10,42,.80);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border:1px solid rgba(242,184,75,.48);border-radius:28px;padding:clamp(20px,3.5vw,38px);box-shadow:0 24px 90px rgba(0,0,0,.68),0 0 65px rgba(242,184,75,.16);text-align:center}
+.team-pill{display:inline-block;padding:6px 16px;border-radius:999px;border:1px solid rgba(53,224,224,.5);background:rgba(53,224,224,.12);color:var(--cyan);font-family:'JetBrains Mono',monospace;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase}
+.team-title{font-family:'Playfair Display',serif;font-size:clamp(2rem,5.5vw,3.5rem);font-weight:800;line-height:1.06;margin:12px 0 6px;background:linear-gradient(135deg,#fff4e6 12%,var(--gold) 55%,var(--coral) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.team-sub{margin:0 0 6px;font-size:clamp(.95rem,2vw,1.15rem);opacity:.9}
+.team-welcome{display:inline-block;margin:8px 0 18px;padding:5px 14px;border-radius:999px;background:rgba(242,184,75,.16);color:var(--gold);font-family:'JetBrains Mono',monospace;font-size:.82rem;font-weight:600}
+.team-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:6px 0 24px}
+.member-tile{background:rgba(255,255,255,.07);border:1px solid rgba(255,244,230,.18);border-radius:18px;padding:16px 12px;transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease;opacity:0;animation:memPop .5s ease forwards;animation-delay:var(--d,0s)}
+.member-tile:hover{transform:translateY(-4px);border-color:var(--gold);box-shadow:0 10px 30px rgba(242,184,75,.2)}
+@keyframes memPop{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.member-flag{font-size:1.9rem;line-height:1;margin-bottom:6px}
+.member-name{font-family:'Playfair Display',serif;font-size:1.25rem;font-weight:800;color:#fff4e6;margin:2px 0}
+.member-country{font-family:'JetBrains Mono',monospace;font-size:.76rem;color:var(--gold);letter-spacing:.04em}
+.member-role{font-size:.78rem;opacity:.8;margin-top:4px}
+@media(max-width:680px){.team-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.member-tile{padding:12px 8px}.member-name{font-size:1.05rem}}
+</style>
+
+<section id="s_team_entry" aria-label="NTU i-SEA 2026 Fellowship Group 3 Showcase">
+  <div class="team-card">
+    <div class="team-pill">NTU Singapore · Centre for Information Integrity and the Internet (IN-cube)</div>
+    <h2 class="team-title">i-SEA 2026 Fellowship</h2>
+    <p class="team-sub"><b>Group 3 Presents:</b> Rice 2 Meet You (R2MU)</p>
+    <p class="team-q">“How might we use culturally adapted dating scenarios to help young people across Asia practise responding to online romance scams?”</p>
+    <div class="team-welcome" id="teamWelcome">Welcome! Meet the Fellows Behind the Project</div>
+    <div class="team-grid">
+      <div class="member-tile" style="--d:.06s"><div class="member-flag">🇮🇳</div><div class="member-name">Aravind Koolagurki Thimmarayappa</div><div class="member-country">Aravind · India</div><div class="member-role">Impact Logic &amp; Prototype</div></div>
+      <div class="member-tile" style="--d:.12s"><div class="member-flag">🇸🇬</div><div class="member-name">Angeline Heng Li Ling</div><div class="member-country">Angeline · Singapore</div><div class="member-role">Hook &amp; Problem</div></div>
+      <div class="member-tile" style="--d:.18s"><div class="member-flag">🇻🇳</div><div class="member-name">Dang Thanh Nga</div><div class="member-country">Gem · Vietnam</div><div class="member-role">Insight &amp; Problem Statement</div></div>
+      <div class="member-tile" style="--d:.24s"><div class="member-flag">🇵🇭</div><div class="member-name">Summer Polynne Magallanes</div><div class="member-country">Summer · Philippines</div><div class="member-role">Solution &amp; User Journey</div></div>
+      <div class="member-tile" style="--d:.30s"><div class="member-flag">🇹🇱</div><div class="member-name">Carlos Donato Almeida</div><div class="member-country">Carlos · Timor-Leste</div><div class="member-role">Campaign Impact &amp; Outreach</div></div>
+      <div class="member-tile" style="--d:.36s"><div class="member-flag">🇸🇬</div><div class="member-name">Jacinta Saw Weiqi</div><div class="member-country">Jacinta · Singapore</div><div class="member-role">Feasibility &amp; Scalability</div></div>
+    </div>
+    <div class="row">
+      <button class="pri" id="teamGo">Continue to Profile Setup →</button>
+      <button id="teamMap" data-go="s_map">🌏 Jump to 3D Asia Map</button>
+    </div>
+  </div>
+</section>
+
+<script type="module">
+const entry = document.getElementById('s_team_entry');
+const setup = document.getElementById('s_setup');
+const jBtns = document.getElementById('jBtns');
+const jCountry = document.getElementById('jCountry');
+let shownOnce = false;
+
+function openTeam(fromJudge = false) {
+  const player = (document.getElementById('pName')?.value || document.getElementById('hName')?.textContent || 'Guest').trim();
+  document.getElementById('teamWelcome').textContent = `Welcome, ${player}! · Group 3 Fellows`;
+  document.getElementById('teamGo').textContent = fromJudge ? 'Resume Presentation →' : 'Continue to Profile Setup →';
+  document.body.classList.add('team-open');
+  entry.classList.add('show');
+  entry.scrollTop = 0;
+}
+
+function closeTeam() {
+  entry.classList.remove('show');
+  document.body.classList.remove('team-open');
+}
+
+document.getElementById('teamGo').addEventListener('click', closeTeam);
+document.getElementById('teamMap').addEventListener('click', closeTeam);
+
+// Auto-trigger right after Login, Sign Up, Guest Demo, or Quick Play
+if (setup) {
+  new MutationObserver(() => {
+    if (setup.classList.contains('on') && !shownOnce) {
+      shownOnce = true;
+      openTeam(false);
+    }
+  }).observe(setup, { attributes: true, attributeFilter: ['class'] });
+}
+
+// Add 1-click "🏆 i-SEA Team" button to Judge Presenter Bar
+if (jBtns) {
+  const tb = document.createElement('button');
+  tb.textContent = '🏆 i-SEA Team';
+  tb.addEventListener('click', () => openTeam(true));
+  jBtns.prepend(tb);
+  jBtns.addEventListener('click', e => {
+    if (e.target.closest('[data-j]')) closeTeam();
+  });
+}
+if (jCountry) jCountry.addEventListener('change', closeTeam);
+</script>
+<!-- === END DROP-IN BLOCK === --><style>
+/* ===== warm cozy-café theme ===== */
+:root{--plum:#3a060b;--gold:#EFA83B;--coral:#F2A7BA;--cyan:#2E7D5B;--ink:#FAF4EC;--glass:rgba(58,6,11,.8);--paper:#FFF9F2;--maroon:#7A0D16;--esp:#2B181A}
+body.deception{--gold:#EFA83B;--coral:#D62839}
+body::after{content:"";position:fixed;inset:0;z-index:20;pointer-events:none;opacity:.07;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+h1,h2,.hook,.stat,.team-title,.member-name{font-family:'Fraunces',Georgia,serif}
+.mono{font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;font-size:.85rem}
+h1{font-size:clamp(2.6rem,9vw,5.4rem);line-height:.95;color:#FAF4EC;text-shadow:0 3px 0 #52080F,0 0 50px rgba(239,168,59,.45)}
+.titleblock{margin:auto auto 0;text-align:center;width:min(640px,100%);padding-bottom:6px}
+.titleblock .sub{max-width:520px;margin:10px auto 18px;font-size:1.02rem}
+button{transition:transform .12s}button:active{transform:translateY(3px)}
+button.pri{background:linear-gradient(#FFD27D,#EFA83B);color:var(--esp);box-shadow:0 4px 0 #a86d12}
+button.link{border:0;background:none;text-decoration:underline;opacity:.85;font-size:.9rem}
+.hook{color:#F7CDD8;font-size:clamp(1.3rem,4vw,2rem)}
+.card,.team-card{background:var(--paper);color:var(--esp);border:2px solid #e9d3c0;border-radius:26px;box-shadow:0 8px 0 #4A070D,0 30px 80px rgba(0,0,0,.45);backdrop-filter:none}
+.card h2,.team-title{color:var(--maroon);background:none;-webkit-text-fill-color:var(--maroon)}
+.card button,.card select,.card input,.team-card button{color:var(--esp);background:#fff;border:2px solid #e3c9b4}
+.card button.pri,.team-card button.pri{background:var(--maroon);color:#FAF4EC;border:0;box-shadow:0 4px 0 #4A070D}
+.card .chip.sel{background:var(--gold);border-color:#c98a22;color:var(--esp)}
+.card .sub,.card .mono{color:#5b3b36}
+.card .grid4>div{background:#f7ebdd}.stat{color:var(--maroon)}
+.card .bar{background:#ecd9c8}.card .bar i{background:linear-gradient(90deg,#F2A7BA,#D62839)}
+.card .bub.l{background:#f3e3d3}.card .bub.r{background:#F7CDD8;color:var(--esp)}
+.card .ev{background:var(--esp);color:#FAF4EC;border:2px solid var(--gold)}
+.card .ev.scan{box-shadow:0 0 0 4px rgba(239,168,59,.35) inset}
+.card .ev .mono{color:#F7CDD8}
+.card .pin{background:#FFF1A8;color:var(--esp);border:0;border-radius:4px;font-family:'Caveat',cursive;font-size:1.2rem;transform:rotate(-1.5deg);box-shadow:0 3px 0 #d9c36a}
+.card .pin.hit{background:#bfe8cf;box-shadow:0 3px 0 #7fb896}
+.alert{background:#D62839}
+.tag{background:var(--paper);color:var(--maroon);border:2px solid var(--gold);font-size:.72rem;padding:2px 9px}
+body:not(.on-map) .tag{display:none!important}
+#pills button{background:var(--paper);color:var(--maroon);border:2px solid var(--gold);box-shadow:0 3px 0 #4A070D}
+#mapInfo{background:var(--paper)}
+#judge{background:rgba(58,6,11,.96)}
+.team-card{padding:clamp(20px,3.5vw,34px)}
+.team-pill{border-color:#2E7D5B;background:rgba(46,125,91,.1);color:#2E7D5B;font-family:'Plus Jakarta Sans',sans-serif;font-size:.7rem;letter-spacing:.04em}
+.team-q{font-family:'Fraunces',serif;font-style:italic;font-size:.98rem;max-width:620px;margin:8px auto 4px}
+.team-welcome{background:#F7CDD8;color:var(--maroon);font-family:'Plus Jakarta Sans',sans-serif}
+.member-tile{background:#f7ebdd;border-color:#e9d3c0}.member-tile:hover{border-color:var(--gold)}
+.member-name{color:var(--maroon);font-size:1.02rem;line-height:1.15}.member-country{color:#a86d12;font-family:'Plus Jakarta Sans',sans-serif;font-weight:600}
+.member-role{color:var(--esp)}
+</style>
+</body></html>
