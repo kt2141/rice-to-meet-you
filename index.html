@@ -968,7 +968,7 @@ if ('speechSynthesis' in window) window.speechSynthesis.getVoices();
 document.getElementById('enterAudio').addEventListener('click', () => {
   hideGate();
   if (isMuted() && soundBtn) soundBtn.click();
-  speakWelcomeThenMusic();
+ bgm.muted = false; bgm.volume = 0.5; bgm.play().catch(() => {});
 });
 
 document.getElementById('enterMuted').addEventListener('click', () => {
