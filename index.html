@@ -67,7 +67,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
  <h2>Welcome</h2>
  <div class="row"><button class="chip sel" id="tSign">Sign up</button><button class="chip" id="tLog">Log in</button></div>
  <input id="uName" placeholder="Username" autocomplete="username"><input id="uMail" placeholder="Email (optional)" type="email"><input id="uPin" placeholder="4-digit PIN" type="password" maxlength="4" inputmode="numeric">
- <p id="lErr" class="mono" style="color:var(--coral)"></p>
+ <p id="lErr" class="mono" style="color:#D62839"></p>
  <div class="row"><button class="pri" id="lGo">Create account</button><button id="lGuest">Continue as guest / judge demo</button></div>
 </div></section>
 
@@ -249,7 +249,7 @@ function show(id){document.body.classList.toggle('on-map',id==='s_map');if(id===
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){sound.unlock();sound.chime();show(g.dataset.go)}});
 
 /* ---------- HOOK TEASER ---------- */
-function teaser(){const t=$('#tease');t.innerHTML='';const seq=[['<div class="bub l">Babe, my platform just doubled your profit again. Deposit a bit more to unlock the full withdrawal!</div>',0],['<div class="alert">⚠️ Your investment is being withheld unless you deposit S$15,000.</div>',1100],['<div class="bub r">Babe, I have no money left… can you lend me some first? Hello babe? Are you there?</div>',2200],['<div class="alert mono">Account Unavailable · S$95,000 Lost</div>',3400]];seq.forEach(([h,d])=>setTimeout(()=>{if(screen==='s_hook')t.insertAdjacentHTML('beforeend',h)},d))}
+function teaser(){const t=$('#tease');t.innerHTML='';const seq=[['<div class="bub l">Babe, my platform just doubled your profit again. Deposit a bit more to unlock the full withdrawal!</div>',0],['<div class="alert">⚠️ Your investment is being withheld unless you deposit S$15,000.</div>',1100],['<div class="bub r">Babe, I have no money left… can you lend me some first? Hello babe? Are you there?</div>',2200],['<div class="alert mono">Account Unavailable · S$95,000 Lost</div>',3400]];seq.forEach(([h,d])=>setTimeout(()=>{if(screen==='s_story')t.insertAdjacentHTML('beforeend',h)},d))}
 $('#replay').onclick=teaser;
 
 /* ---------- LOGIN ---------- */
@@ -299,7 +299,7 @@ function bubble(side,html){const m=$('#msgs');m.insertAdjacentHTML('beforeend',`
 function typing(then){const m=$('#msgs');m.insertAdjacentHTML('beforeend','<div class="bub l mono" id="typ">typing…</div>');m.scrollTop=m.scrollHeight;setTimeout(()=>{$('#typ')?.remove();then()},900)}
 function setAff(v){affinity=Math.min(100,v);$('#aff').style.width=affinity+'%'}
 function startChat(i){cur=i;const c=COUNTRIES[i];show('s_chat');setPalette(c.pal);$('#msgs').innerHTML='';setAff(20);
- $('#chatHead').innerHTML=`<div style="display:flex;gap:10px;align-items:center">${portrait(c,56)}<div><b>${c.who.split(',')[0]} ${c.f}</b><br><span class="mono" style="color:#7dff9b">● online · ${c.city}</span></div></div>`;
+ $('#chatHead').innerHTML=`<div style="display:flex;gap:10px;align-items:center">${portrait(c,56)}<div><b>${c.who.split(',')[0]} ${c.f}</b><br><span class="mono" style="color:#2E7D5B">● online · ${c.city}</span></div></div>`;
  $('#chatBtns').innerHTML='<button class="pri" id="cA">Yes, I\'m hungry!</button><button id="cB">Tell me more about the place</button>';
  typing(()=>bubble('l','Hey! Have you eaten yet? I know a really good place nearby. Want to go?'));
  const next=()=>{bubble('r','✓✓ Sounds lovely!');setAff(60);typing(()=>{bubble('l',`${c.set}? ${c.arch.toLowerCase().includes('foodie')?'I know every stall. ':''}I\'ve been looking forward to this ♥`);$('#chatBtns').innerHTML='<button class="pri" id="cC">Keep chatting…</button>';$('#cC').onclick=()=>{setAff(90);setTimeout(()=>triggerTwist(),500)}})};
@@ -313,7 +313,7 @@ function triggerTwist(){const c=COUNTRIES[cur];show('s_twist');clueHits=new Set(
  $('#lensNote').textContent='Tip: pausing reveals three sticky-note clues. Stamp them all for max points.';
  $('#opts').innerHTML=(c.t==='s'?[['Send the money because I trust them',0],['Refuse and ask why they need money',1],['Verify on a known channel or safe word',2]]:[['Share my bank details to show I trust them',0],['Cut them off. Everyone is a scammer',1],['Video call first, then meet in public with a friend',2]]).map(([t,k])=>`<button class="pri" data-ch="${k}" style="display:block;width:100%;margin:6px 0">${t}</button>`).join('');
  clearInterval(timerId);timerId=setInterval(tick,1000);tick(true)}
-function tick(skip){if(screen!=='s_twist'){clearInterval(timerId);return}if(!skip&&!timerPaused)timerLeft--;$('#tLeft').textContent=timerLeft+'s';$('#ringC').style.strokeDashoffset=264*(1-timerLeft/25);if(timerLeft<=5&&!timerPaused)sound.tone(90,.12,'sine',.1);
+function tick(skip){if(screen!=='s_twist'){clearInterval(timerId);return}if(!skip&&!timerPaused&&!usedLens)timerLeft--;$('#tLeft').textContent=timerLeft+'s';$('#ringC').style.strokeDashoffset=264*(1-timerLeft/25);if(timerLeft<=5&&!timerPaused)sound.tone(90,.12,'sine',.1);
  if(timerLeft<=0){clearInterval(timerId);rushed=true;decide(0,true)}}
 $('#lens').onclick=()=>{usedLens=true;$('#ev').classList.add('scan');sound.ping();$('#lensNote').textContent='Time slowed. Tap each sticky note to stamp the clue.'};
 $('#ev').onclick=e=>{const p=e.target.closest('[data-clue]');if(!p)return;const i=+p.dataset.clue,c=COUNTRIES[cur];if(clueHits.has(i))return;clueHits.add(i);p.classList.add('hit');p.textContent=(i<2?'✔ ':'🏷️ ')+c.clues[i];sound.ping();const pts=i===2?70:i===1?20:10;sess.score+=pts;sess.flags+=i<2?1:0;toast('+'+pts+' pts · '+(i===2?'tactic named':'clue logged'));hud()};
@@ -340,7 +340,7 @@ function showDash(){show('s_dash');const rank=sess.score>400?'Truth Guardian':se
  $('#tips').innerHTML=tips.slice(0,5).map(t=>`<li>${t}</li>`).join('');renderShop();persist()}
 function renderShop(){$('#shop').innerHTML=OUTFITS.map((o,i)=>`<button class="chip ${sess.outfit===i?'sel':''}" data-buy="${i}">${o[0]} ${o[1]} ${sess.owned.includes(i)?'':'· '+o[2]+' 🪙'}</button>`).join('')}
 $('#shop').onclick=e=>{const b=e.target.closest('[data-buy]');if(!b)return;const i=+b.dataset.buy;if(!sess.owned.includes(i)){if(sess.coins<OUTFITS[i][2]){toast('Not enough coins yet');return}sess.coins-=OUTFITS[i][2];sess.owned.push(i);sound.chime();confetti()}sess.outfit=i;renderShop();hud();persist()};
-$('#receipt').onclick=()=>{const c=document.createElement('canvas');c.width=1080;c.height=1920;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,1920);g.addColorStop(0,'#7A0D16');g.addColorStop(1,'#3a060b');x.fillStyle=g;x.fillRect(0,0,1080,1920);x.strokeStyle='#f2b84b';x.lineWidth=6;x.strokeRect(60,60,960,1800);x.fillStyle='#fff4e6';x.textAlign='center';x.font='800 96px serif';x.fillText('RICE TO MEET YOU',540,240);x.font='140px sans-serif';x.fillText(OUTFITS[sess.outfit][0],540,480);x.font='700 64px sans-serif';x.fillText(sess.name,540,600);x.fillStyle='#f2b84b';x.font='700 80px monospace';x.fillText(sess.rank||'Hopeful Rookie',540,740);x.fillStyle='#fff4e6';x.font='500 54px monospace';[`Score ${sess.score}`,`Red flags caught ${sess.flags}`,`Countries cleared ${sess.cleared.length}/12`].forEach((l,i)=>x.fillText(l,540,900+i*100));x.font='italic 52px serif';['Can your auntie beat my score?','What if the next person you fall for','isn\'t who they think they are?'].forEach((l,i)=>x.fillText(l,540,1400+i*70));x.font='36px monospace';x.fillStyle='#35e0e0';x.fillText('NTU i-SEA 2026 · Group 3',540,1760);
+$('#receipt').onclick=()=>{const c=document.createElement('canvas');c.width=1080;c.height=1920;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,1920);g.addColorStop(0,'#7A0D16');g.addColorStop(1,'#3a060b');x.fillStyle=g;x.fillRect(0,0,1080,1920);x.strokeStyle='#f2b84b';x.lineWidth=6;x.strokeRect(60,60,960,1800);x.fillStyle='#fff4e6';x.textAlign='center';x.font='800 96px serif';x.fillText('RICE 2 MEET YOU',540,240);x.font='140px sans-serif';x.fillText(OUTFITS[sess.outfit][0],540,480);x.font='700 64px sans-serif';x.fillText(sess.name,540,600);x.fillStyle='#f2b84b';x.font='700 80px monospace';x.fillText(sess.rank||'Hopeful Rookie',540,740);x.fillStyle='#fff4e6';x.font='500 54px monospace';[`Score ${sess.score}`,`Red flags caught ${sess.flags}`,`Countries cleared ${sess.cleared.length}/12`].forEach((l,i)=>x.fillText(l,540,900+i*100));x.font='italic 52px serif';['Can your auntie beat my score?','What if the next person you fall for','isn\'t who they think they are?'].forEach((l,i)=>x.fillText(l,540,1400+i*70));x.font='36px monospace';x.fillStyle='#F7CDD8';x.fillText('NTU i-SEA 2026 · Group 3',540,1760);
  const a=document.createElement('a');a.download='trust-receipt.png';a.href=c.toDataURL('image/png');a.click()};
 $('#share').onclick=()=>{const t=`Can your auntie beat my Rice to Meet You score of ${sess.score}?`;navigator.share?navigator.share({text:t}).catch(()=>{}):navigator.clipboard?.writeText(t).then(()=>toast('Challenge copied'))};
 
